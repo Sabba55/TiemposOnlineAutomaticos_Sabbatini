@@ -20,6 +20,14 @@ window.CalculosBase = (function () {
         );
     }
 
+    function pilotosParaSelector(categoria, pilotos, tramos) {
+        const ultimoPE = ultimoPEConDatos(categoria, pilotos, tramos);
+        const disputados = tramos.filter(t => Number(t.PE) <= ultimoPE);
+
+        return pilotosDeCat(categoria, pilotos, tramos)
+            .filter(p => !disputados.every(t => esDNF(p[`SS${t.PE}`])));
+    }
+
     function ultimoPEConDatos(categoria, pilotos, tramos) {
         for (let i = tramos.length; i >= 1; i--) {
             const col = `SS${i}`;
@@ -139,9 +147,13 @@ window.CalculosBase = (function () {
 
     return {
         pilotosDeCat,
+        pilotosDeCat,
+        pilotosParaSelector,
         ultimoPEConDatos,
         obtenerCategoriasConTiempos,
         hayTiemposRegistrados,
+        calcularTotalAcumulado,
+        calcularPosicionesAcumuladas,
         calcularPosicionesAcumuladas,
         calcularTotalInscriptos,
         calcularInscriptos,

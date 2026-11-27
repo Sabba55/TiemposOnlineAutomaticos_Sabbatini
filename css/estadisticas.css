@@ -900,6 +900,13 @@ tbody tr:nth-child(even) td { background-color: var(--color-panel-brillo); }
     outline: none;
 }
 
+.select-filtro-piloto:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    background-color: var(--color-panel);
+    border-color: var(--color-borde-suave);
+}
+
 .btn-limpiar-filtro {
     background: linear-gradient(135deg, var(--color-grafito-700) 0%, var(--color-grafito-800) 100%);
     color: var(--color-texto-claro);

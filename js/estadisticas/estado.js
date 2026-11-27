@@ -27,6 +27,17 @@ window.UtilidadesEstado = (function () {
         _pilotoFiltro = nombre || null;
     }
 
+    // ── Piloto con el que se compara (cara a cara) ──────────────────────────────
+    let _pilotoComparar = null;
+
+    function getPilotoComparar() {
+        return _pilotoComparar;
+    }
+
+    function setPilotoComparar(nombre) {
+        _pilotoComparar = nombre || null;
+    }
+
     // ── Heatmap ───────────────────────────────────────────────────────────────
     const _heatmapFilas = {};   // { tbodyId: string[] }
     const _estadoHeatmap = {};  // { tbodyId: { visible: number } }
@@ -57,6 +68,8 @@ window.UtilidadesEstado = (function () {
         getCategoriaGuardada,
         getPilotoFiltro,
         setPilotoFiltro,
+        getPilotoComparar,
+        setPilotoComparar,
         getHeatmapFilas,
         setHeatmapFilas,
         getEstadoHeatmap,

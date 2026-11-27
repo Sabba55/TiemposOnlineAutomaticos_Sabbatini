@@ -20,6 +20,7 @@ const {
     calcularEvolucionTop5,
     calcularDatosHeatmap,
     pilotosDeCat,
+    pilotosParaSelector,
     ultimoPEConDatos,
     hayTiemposRegistrados,
     calcularKmsTotales,
@@ -39,6 +40,7 @@ const {
     calcularTelemetriaPiloto,
     calcularAtaquePiloto,
     calcularRitmoRelativoPiloto,
+    calcularCaraACara,
 } = window.UtilidadesCalculos;
 
 const {
@@ -47,6 +49,8 @@ const {
     getCategoriaGuardada,
     getPilotoFiltro,
     setPilotoFiltro,
+    getPilotoComparar,
+    setPilotoComparar,
     getHeatmapFilas,
     setHeatmapFilas,
     getEstadoHeatmap,
@@ -86,6 +90,7 @@ function renderizarBotonesCategorias(categorias) {
 function seleccionarCategoria(categoria) {
     if (categoria !== getCategoriaActiva()) {
         setPilotoFiltro(null);
+        setPilotoComparar(null);
     }
     setCategoriaActiva(categoria);
 
@@ -116,9 +121,8 @@ function renderizarEstadisticasCategoria(categoria) {
         renderizarGanadores(categoria, ganadoresPE, mayorGanador, marcaMasGanadora),
         renderizarEvolucionTop5(categoria),
         renderizarHeatmapRendimiento(categoria),
-        renderizarFiltroPiloto(categoria, pilotoFiltro),
-        `<div id="filaInferiorContainer">${_renderizarFilaInferiorHTML(categoria, pilotoFiltro)}</div>`,
-        `<div id="telemetriaPilotoContainer">${renderizarTelemetriaPiloto(categoria, pilotoFiltro)}</div>`,
+        renderizarFiltroPiloto(categoria, pilotoFiltro, getPilotoComparar()),
+        `<div id="zonaPilotoContainer">${_renderizarZonaPilotoHTML(categoria)}</div>`,
     ].join('');
 }
 

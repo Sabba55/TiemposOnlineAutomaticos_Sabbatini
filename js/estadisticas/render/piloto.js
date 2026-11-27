@@ -40,106 +40,98 @@ function _renderizarFilaInferiorHTML(categoria, nombrePiloto) {
         </div>`;
 }
 
-// ── Render: filtro de piloto ────────────────────────────────────────────────
+// ── Render: filtro de piloto y comparación ──────────────────────────────────
 
-function renderizarFiltroPiloto(categoria, pilotoFiltro) {
-    const pilotos = pilotosDeCat(categoria, datosPilotos, datosTramos)
-        .map(p => p.Nombre || p.NOMBRE || '')
+function _opcionesPilotos(nombres, seleccionado) {
+    return nombres
+        .map(nombre => `<option value="${nombre}"${nombre === seleccionado ? ' selected' : ''}>${nombre}</option>`)
+        .join('');
+}
+
+function renderizarFiltroPiloto(categoria, pilotoFiltro, pilotoComparar) {
+    const pilotos = pilotosParaSelector(categoria, datosPilotos, datosTramos)        .map(p => p.Nombre || p.NOMBRE || '')
         .filter(Boolean)
         .sort((a, b) => a.localeCompare(b, 'es'));
 
-    const opciones = pilotos
-        .map(nombre => `<option value="${nombre}"${nombre === pilotoFiltro ? ' selected' : ''}>${nombre}</option>`)
-        .join('');
+    // Si un piloto elegido ya no está en la lista, se borra la selección
+    if (pilotoFiltro && !pilotos.includes(pilotoFiltro)) {
+        setPilotoFiltro(null);
+        setPilotoComparar(null);
+        pilotoFiltro = pilotoComparar = null;
+    } else if (pilotoComparar && !pilotos.includes(pilotoComparar)) {
+        setPilotoComparar(null);
+        pilotoComparar = null;
+    }
+    
+    // No se puede comparar un piloto consigo mismo
+    const rivales = pilotos.filter(nombre => nombre !== pilotoFiltro);
 
     return `
         <div class="filtro-piloto-row">
             <label for="filtroPilotoSelect" class="filtro-piloto-label">Ver datos de:</label>
             <select id="filtroPilotoSelect" class="select-filtro-piloto" onchange="aplicarFiltroPiloto(this.value)">
                 <option value=""${pilotoFiltro ? '' : ' selected'}>Todos los pilotos</option>
-                ${opciones}
+                ${_opcionesPilotos(pilotos, pilotoFiltro)}
+            </select>
+            <label for="compararPilotoSelect" class="filtro-piloto-label">Comparar con:</label>
+            <select id="compararPilotoSelect" class="select-filtro-piloto" onchange="aplicarComparacion(this.value)"${pilotoFiltro ? '' : ' disabled'}>
+                <option value=""${pilotoComparar ? '' : ' selected'}>Sin comparar</option>
+                ${pilotoFiltro ? _opcionesPilotos(rivales, pilotoComparar) : ''}
             </select>
             <button class="btn-limpiar-filtro" onclick="limpiarFiltroPiloto()">Borrar filtro</button>
         </div>`;
 }
 
-function aplicarFiltroPiloto(nombre) {
-    setPilotoFiltro(nombre || null);
-    const categoria = getCategoriaActiva();
-    const contenedorFila = document.getElementById('filaInferiorContainer');
-    if (contenedorFila) {
-        contenedorFila.innerHTML = _renderizarFilaInferiorHTML(categoria, getPilotoFiltro());
+// Con dos pilotos muestra el cara a cara; si no, los datos de siempre
+function _renderizarZonaPilotoHTML(categoria) {
+    const piloto = getPilotoFiltro();
+    const comparado = getPilotoComparar();
+
+    if (piloto && comparado) {
+        const caraACara = renderizarCaraACara(categoria, piloto, comparado);
+        if (caraACara) return caraACara;
     }
-    const contenedorTelemetria = document.getElementById('telemetriaPilotoContainer');
-    if (contenedorTelemetria) {
-        contenedorTelemetria.innerHTML = renderizarTelemetriaPiloto(categoria, getPilotoFiltro());
+
+    return `
+        <div id="filaInferiorContainer">${_renderizarFilaInferiorHTML(categoria, piloto)}</div>
+        <div id="telemetriaPilotoContainer">${renderizarTelemetriaPiloto(categoria, piloto)}</div>`;
+}
+
+function _actualizarZonaPiloto() {
+    const categoria = getCategoriaActiva();
+
+    const filtro = document.querySelector('.filtro-piloto-row');
+    if (filtro) {
+        filtro.outerHTML = renderizarFiltroPiloto(categoria, getPilotoFiltro(), getPilotoComparar());
+    }
+
+    const zona = document.getElementById('zonaPilotoContainer');
+    if (zona) {
+        zona.innerHTML = _renderizarZonaPilotoHTML(categoria);
     }
 }
 
+function aplicarFiltroPiloto(nombre) {
+    setPilotoFiltro(nombre || null);
+
+    // Sin piloto principal, o si se eligió al que se estaba comparando, se borra la comparación
+    if (!getPilotoFiltro() || getPilotoFiltro() === getPilotoComparar()) {
+        setPilotoComparar(null);
+    }
+
+    _actualizarZonaPiloto();
+}
+
+function aplicarComparacion(nombre) {
+    setPilotoComparar(nombre || null);
+    _actualizarZonaPiloto();
+}
+
 function limpiarFiltroPiloto() {
-    const select = document.getElementById('filtroPilotoSelect');
-    if (select) select.value = '';
     aplicarFiltroPiloto('');
 }
 
 // ── Render: telemetría del piloto (radar + ritmo + ataque) ─────────────────
-
-function _generarRadarTelemetria(puntajes) {
-    const ejes = [
-        { key: 'ritmo', label: 'Ritmo' },
-        { key: 'consistencia', label: 'Consistencia' },
-        { key: 'eficiencia', label: 'Eficiencia' },
-        { key: 'remontada', label: 'Remontada' },
-        { key: 'ataque', label: 'Ataque' },
-    ];
-    const cx = 160, cy = 158, maxR = 104;
-    const n = ejes.length;
-
-    function punto(i, r) {
-        const angulo = (-90 + i * (360 / n)) * (Math.PI / 180);
-        return [cx + r * Math.cos(angulo), cy + r * Math.sin(angulo)];
-    }
-
-    const anillos = [0.25, 0.5, 0.75, 1].map(frac => {
-        const pts = ejes.map((_, i) => punto(i, maxR * frac).join(',')).join(' ');
-        return `<polygon points="${pts}" fill="none" stroke="#d7dde5" stroke-width="1"/>`;
-    }).join('');
-
-    const lineasEjes = ejes.map((_, i) => {
-        const [x, y] = punto(i, maxR);
-        return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#d7dde5" stroke-width="1"/>`;
-    }).join('');
-
-    const etiquetas = ejes.map((eje, i) => {
-        const [x, y] = punto(i, maxR + 28);
-        const valor = puntajes[eje.key] ?? 0;
-        return `
-            <text x="${x}" y="${y - 6}" text-anchor="middle" font-family="'Orbitron',serif"
-                font-size="11" font-weight="700" fill="#161c25">${eje.label}</text>
-            <text x="${x}" y="${y + 10}" text-anchor="middle" font-family="'Orbitron',serif"
-                font-size="13" font-weight="800" fill="#e09000">${valor}</text>`;
-    }).join('');
-
-    const puntosDatos = ejes.map((eje, i) => {
-        const valor = Math.max(0, Math.min(100, puntajes[eje.key] ?? 0));
-        return punto(i, (valor / 100) * maxR).join(',');
-    }).join(' ');
-
-    const vertices = ejes.map((eje, i) => {
-        const valor = Math.max(0, Math.min(100, puntajes[eje.key] ?? 0));
-        const [x, y] = punto(i, (valor / 100) * maxR);
-        return `<circle cx="${x}" cy="${y}" r="4" fill="#ffab1a" stroke="#161c25" stroke-width="1.5"/>`;
-    }).join('');
-
-    return `
-        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;">
-            ${anillos}
-            ${lineasEjes}
-            <polygon points="${puntosDatos}" fill="rgba(255,171,26,0.28)" stroke="#e09000" stroke-width="2.5" stroke-linejoin="round"/>
-            ${vertices}
-            ${etiquetas}
-        </svg>`;
-}
 
 function renderizarTelemetriaPiloto(categoria, nombrePiloto) {
     if (!nombrePiloto) return '';

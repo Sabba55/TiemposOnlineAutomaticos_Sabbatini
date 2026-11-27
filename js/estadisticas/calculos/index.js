@@ -7,5 +7,6 @@ window.UtilidadesCalculos = Object.assign(
     window.CalculosRendimiento,
     window.CalculosEvolucion,
     window.CalculosGenerales,
-    window.CalculosTelemetria
+    window.CalculosTelemetria,
+    window.CalculosComparacion
 );
