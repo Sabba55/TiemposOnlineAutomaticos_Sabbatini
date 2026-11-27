@@ -143,37 +143,167 @@
 .comp-punto             { fill: var(--serie); stroke: #ffffff; stroke-width: 2; }
 .comp-punto-dnf         { fill: #ffffff; stroke: var(--serie); stroke-width: 3; }
 
-/* ── Tablas ── */
-.comp-tabla {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: center;
-    font-size: 14px;
+/* ── Tramo por tramo ── */
+.comp-pe {
+    padding: 0;
+    overflow: hidden;
     font-variant-numeric: tabular-nums;
 }
 
-.comp-tabla th,
-.comp-tabla td {
-    padding: 11px 10px;
+.comp-pe-grid {
+    display: grid;
+    grid-template-columns: 170px 210px 1fr 210px;
+    align-items: center;
+    gap: 16px;
+    padding: 0 24px;
+}
+
+.comp-pe-cabecera {
+    background: #ffffff;
+    border-bottom: 2px solid var(--color-borde-suave);
+    text-align: center;
+}
+
+.comp-pe-rotulo {
+    font-family: 'Orbitron', serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-texto-suave);
+}
+
+.comp-pe-piloto {
+    align-self: stretch;
+    padding: 14px 0;
+    border-top: 6px solid var(--serie);
+    font-family: 'Orbitron', serif;
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.comp-pe-piloto span {
+    display: block;
+    margin-top: 4px;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    text-transform: none;
+    color: var(--color-texto-suave);
+}
+
+.comp-pe-fila {
+    min-height: 82px;
     border-bottom: 1px solid var(--color-borde-suave);
 }
 
-.comp-tabla th {
-    background: #f1f4f7;
-    color: var(--color-texto);
-    font-family: 'Orbitron', serif;
-    font-size: 12px;
+.comp-pe-fila:nth-child(odd) { background: #f7f9fb; }
+
+.comp-pe-datos {
+    display: flex;
+    align-items: center;
+    gap: 14px;
 }
 
-.comp-tabla td:first-child { text-align: left; }
-.comp-tabla .comp-mejor    { font-weight: 800; background: #e9eef4; }
-.comp-tabla .comp-dnf      { font-weight: 800; color: var(--color-error); }
-.comp-tabla .comp-sin-dato { color: var(--color-texto-suave); }
-
-.comp-tabla tfoot td {
+.comp-pe-datos b {
+    min-width: 58px;
+    padding: 10px 6px;
+    border-radius: 8px;
+    background: var(--color-azul-principal);
+    color: #ffffff;
+    font-family: 'Orbitron', serif;
+    font-size: 13px;
     font-weight: 800;
-    border-top: 3px solid var(--color-azul-principal);
-    border-bottom: none;
+    text-align: center;
+}
+
+.comp-pe-datos span {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.comp-pe-tiempo {
+    padding: 11px 0;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    font-family: 'Orbitron', serif;
+    font-size: 19px;
+    font-weight: 500;
+    text-align: center;
+    color: var(--color-texto-suave);
+}
+
+.comp-pe-tiempo.comp-gana {
+    border-color: var(--serie);
+    background: color-mix(in srgb, var(--serie) 10%, #ffffff);
+    color: var(--color-texto);
+    font-weight: 800;
+}
+
+.comp-pe-tiempo.comp-dnf { font-weight: 800; color: var(--color-error); }
+
+.comp-pe-barras {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+/* El detalle queda del lado del piloto que ganó el tramo */
+.comp-pe-dif {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 7px;
+    text-align: center;
+}
+
+.comp-pe-dif-b > div  { grid-column: 2; }
+.comp-pe-dif-centro   { display: block; }
+
+.comp-pe-dif em {
+    border-bottom: 3px solid var(--serie);
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 800;
+}
+
+.comp-pe-dif small {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--color-texto-suave);
+}
+
+.comp-pe-total {
+    min-height: 96px;
+    background: linear-gradient(135deg, var(--color-azul-principal) 0%, var(--color-grafito-800) 100%);
+    color: #ffffff;
+}
+
+.comp-pe-total strong {
+    font-family: 'Orbitron', serif;
+    font-size: 15px;
+    text-transform: uppercase;
+}
+
+.comp-pe-total span {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: #aeb8c6;
+}
+
+.comp-pe-total .comp-pe-tiempo { color: #c5cdd8; }
+
+.comp-pe-total .comp-pe-tiempo.comp-gana {
+    background: color-mix(in srgb, var(--serie) 28%, transparent);
+    color: #ffffff;
+}
+
+.comp-pe-resultado { text-align: center; }
+
+.comp-pe-resultado b {
+    font-family: 'Orbitron', serif;
+    font-size: 26px;
+    font-weight: 800;
 }
 
 /* ── Radar y duelo por aspecto ── */
@@ -195,7 +325,6 @@
     border-top: 6px solid var(--serie);
 }
 
-.comp-duelo-piloto.serie-b { text-align: right; }
 
 .comp-duelo-nombre {
     font-family: 'Orbitron', serif;
