@@ -17,10 +17,17 @@ function _generarRadarTelemetria(puntajes, puntajesComparado = null) {
         return [cx + r * Math.cos(angulo), cy + r * Math.sin(angulo)];
     }
 
-    const anillos = [0.25, 0.5, 0.75, 1].map(frac => {
+    // De afuera hacia adentro, para que el relleno del anillo exterior no tape a los demás
+    const anillos = [1, 0.75, 0.5, 0.25].map(frac => {
         const pts = ejes.map((_, i) => punto(i, maxR * frac).join(',')).join(' ');
-        return `<polygon points="${pts}" fill="none" stroke="#d7dde5" stroke-width="1"/>`;
+        const relleno = esComparacion && frac === 1 ? '#f4f6f8' : 'none';
+        return `<polygon points="${pts}" fill="${relleno}" stroke="#d7dde5" stroke-width="1"/>`;
     }).join('');
+
+    // Referencias de la escala, solo en la comparación
+    const escala = !esComparacion ? '' : [25, 50, 75].map(valor =>
+        `<text x="${cx + 3}" y="${cy - maxR * valor / 100 + 9}" font-size="7" fill="#8a94a3">${valor}</text>`
+    ).join('');
 
     const lineasEjes = ejes.map((_, i) => {
         const [x, y] = punto(i, maxR);
@@ -65,9 +72,9 @@ function _generarRadarTelemetria(puntajes, puntajesComparado = null) {
         : serie(puntajes, '');
 
     return `
-        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:${esComparacion ? 440 : 340}px;height:auto;display:block;margin:0 auto;">
-            ${anillos}
+        <svg viewBox="-40 0 400 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:${esComparacion ? 560 : 420}px;height:auto;display:block;margin:0 auto;">            ${anillos}
             ${lineasEjes}
+            ${escala}
             ${series}
             ${etiquetas}
         </svg>`;
