@@ -146,6 +146,8 @@ window.CalculosTelemetria = (function () {
                 peFinal: pe2.PE,
                 tiempoInicial: segundosATiempo(seg1, 2),
                 tiempoFinal: segundosATiempo(seg2, 2),
+                segInicial: seg1,
+                segFinal: seg2,
                 difSegundos: difSeg,
                 mejoraPct: mejoraPct.toFixed(2),
                 esMejora: difSeg > 0
@@ -224,7 +226,7 @@ window.CalculosTelemetria = (function () {
             esElGanador,
             ritmoGlobalSegKm: ritmoGlobalSegKm.toFixed(3),
             totalKmsAnalizados: totalKmsAnalizados.toFixed(2),
-            totalSegDiferencia: totalSegDiferencia.toFixed(2),
+            totalSegDiferencia: totalSegDiferencia.toFixed(3),
             desglosePorPE
         };
     }

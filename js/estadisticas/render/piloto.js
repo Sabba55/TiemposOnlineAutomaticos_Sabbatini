@@ -131,7 +131,154 @@ function limpiarFiltroPiloto() {
     aplicarFiltroPiloto('');
 }
 
-// ── Render: telemetría del piloto (radar + ritmo + ataque) ─────────────────
+// ── Render: telemetría del piloto ───────────────────────────────────────────
+// Usa _tiempoTabla() y _kmsTabla() de render/comparacion/tabla.js
+// y EJES_TELEMETRIA de render/radar.js
+
+// Puntajes del radar; un aspecto sin datos queda en null (igual que en el cara a cara)
+function _puntajesTelemetria(telemetria, nombrePiloto, categoria, ritmo, ataque) {
+    const puntajes = { ...telemetria };
+
+    if (!ritmo) puntajes.ritmo = null;
+    if (!calcularConsistenciaDePiloto(nombrePiloto, categoria, datosPilotos, datosTramos)) puntajes.consistencia = null;
+    if (!ataque) puntajes.ataque = null;
+    if (ultimoPEConDatos(categoria, datosPilotos, datosTramos) < 2) puntajes.remontada = null;
+
+    return puntajes;
+}
+
+const EJES_SIN_PUNTO_FUERTE = ['eficiencia'];
+
+function _renderDestacadosTelemetria(puntajes) {
+    const validos = EJES_TELEMETRIA
+        .filter(e => puntajes[e.clave] !== null && puntajes[e.clave] !== undefined)
+        .map(e => ({ clave: e.clave, titulo: e.titulo, valor: puntajes[e.clave] }));
+
+    const candidatosFuerte = validos.filter(v => !EJES_SIN_PUNTO_FUERTE.includes(v.clave));
+    if (validos.length < 2 || candidatosFuerte.length === 0) return '';
+
+    const mejor = candidatosFuerte.reduce((a, b) => (b.valor > a.valor ? b : a));
+    const peor  = validos.reduce((a, b) => (b.valor < a.valor ? b : a));
+    if (mejor.valor === peor.valor) return '';
+
+    return `
+        <div class="tel-destacados">
+            <span class="tel-pildora tel-pildora-fuerte">Punto fuerte <b>${mejor.titulo} · ${mejor.valor}</b></span>
+            <span class="tel-pildora">A mejorar <b>${peor.titulo} · ${peor.valor}</b></span>
+        </div>`;
+}
+
+function _renderBarrasTelemetria(puntajes) {
+    return EJES_TELEMETRIA.map(e => {
+        const valor = puntajes[e.clave];
+        const hayDato = valor !== null && valor !== undefined;
+
+        return `
+            <div class="tel-fila">
+                <div class="tel-fila-titulo">
+                    <strong>${e.titulo}</strong>
+                    <span>${e.detalle}</span>
+                </div>
+                <div class="tel-fila-valores">
+                    <div class="tel-barra"><i style="width:${hayDato ? valor : 0}%"></i></div>
+                    <div class="tel-numero${hayDato ? '' : ' tel-sin-dato'}">${hayDato ? valor : 'Sin datos'}</div>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+function _renderRitmoTelemetria(ritmo) {
+    const titulo = '<div class="seccion-titulo">Ritmo respecto al ganador</div>';
+
+    const mensaje = (texto, nota) => `
+        ${titulo}
+        <div class="comp-tarjeta tel-ritmo">
+            <div class="tel-ritmo-principal">
+                <div class="tel-ritmo-mensaje">${texto}</div>
+                <div class="tel-nota">${nota}</div>
+            </div>
+        </div>`;
+
+    if (!ritmo) {
+        return `${titulo}<div class="comp-tarjeta"><div class="no-data">Sin tramos válidos para calcular el ritmo</div></div>`;
+    }
+
+    if (ritmo.esElGanador) {
+        return mensaje(
+            'Ganador de la clasificación general',
+            'Es el piloto de referencia contra el que se compara el resto de la categoría'
+        );
+    }
+
+    const kms = _kmsTabla(parseFloat(ritmo.totalKmsAnalizados));
+
+    const fueParejo = ritmo.desglosePorPE.length > 0 && ritmo.desglosePorPE.every(p => p.esLiderPE);
+    if (fueParejo) {
+        const cant = ritmo.desglosePorPE.length;
+        return mensaje(
+            `Sin diferencia con ${ritmo.nombreGanador} en los ${cant} tramo${cant !== 1 ? 's' : ''} analizados`,
+            `Analizado sobre <strong>${kms} km</strong> cronometrados`
+        );
+    }
+
+    const masLento = ritmo.ritmoGlobalSegKm > 0;
+    const signo = valor => (valor > 0 ? '+' : '');
+
+    return `
+        ${titulo}
+        <div class="comp-tarjeta tel-ritmo">
+            <div class="tel-ritmo-principal">
+                <div class="tel-ritmo-numero-row">
+                    <span class="tel-ritmo-numero">${signo(ritmo.ritmoGlobalSegKm)}${ritmo.ritmoGlobalSegKm}</span>
+                    <span class="tel-ritmo-unidad">s/km</span>
+                </div>
+                <div class="tel-ritmo-frase">
+                    ${masLento ? 'más lento' : 'más rápido'} que <strong>${ritmo.nombreGanador}</strong>,
+                    <span>ganador de la clasificación general</span>
+                </div>
+            </div>
+            <div class="tel-ritmo-pie">
+                <div><b>${signo(ritmo.totalSegDiferencia)}${ritmo.totalSegDiferencia} s</b><span>diferencia acumulada</span></div>
+                <div><b>${kms} km</b><span>analizados</span></div>
+            </div>
+        </div>`;
+}
+
+function _renderAtaqueTelemetria(ataque) {
+    const titulo = '<div class="seccion-titulo">Evolución en tramos repetidos</div>';
+
+    if (!ataque || ataque.comparaciones.length === 0) {
+        return `${titulo}<div class="comp-tarjeta"><div class="no-data">Sin tramos repetidos disputados por este piloto</div></div>`;
+    }
+
+    const pasada = (pe, segundos, esMejor) => `
+        <div class="tel-pasada${esMejor ? ' tel-pasada-mejor' : ''}">
+            <span class="tel-pasada-pe">PE${pe}</span>
+            <b>${_tiempoTabla(segundos)}</b>
+        </div>`;
+
+    const items = ataque.comparaciones.map(c => {
+        // difSegundos > 0: la última pasada fue más rápida (recortó). Misma convención que el heatmap
+        const clase = _clasificarDelta(-c.difSegundos, 'Mismo ritmo');
+        const palabra = clase.label.match(/^(Recortó|Perdió)/)?.[0];
+        const texto = palabra ? `${palabra} ${Math.abs(c.difSegundos).toFixed(3)} s` : clase.label;
+
+        return `
+            <div class="tel-ataque-item">
+                <div class="tel-ataque-cabecera">
+                    <div class="tel-ataque-tramo">${c.nombreBucle}</div>
+                    <div class="tel-ataque-badge" style="background:${clase.bg};color:${clase.text};">${texto}</div>
+                </div>
+                <div class="tel-pasadas">
+                    ${pasada(c.peInicial, c.segInicial, c.segInicial < c.segFinal)}
+                    <span class="tel-flecha">→</span>
+                    ${pasada(c.peFinal, c.segFinal, c.segFinal < c.segInicial)}
+                </div>
+            </div>`;
+    }).join('');
+
+    return `${titulo}<div class="comp-tarjeta tel-ataque">${items}</div>`;
+}
 
 function renderizarTelemetriaPiloto(categoria, nombrePiloto) {
     if (!nombrePiloto) return '';
@@ -139,108 +286,26 @@ function renderizarTelemetriaPiloto(categoria, nombrePiloto) {
     const telemetria = calcularTelemetriaPiloto(nombrePiloto, categoria, datosPilotos, datosTramos);
     if (!telemetria) return '';
 
-    const ritmo   = calcularRitmoRelativoPiloto(nombrePiloto, categoria, datosPilotos, datosTramos);
-    const ataque  = calcularAtaquePiloto(nombrePiloto, categoria, datosPilotos, datosTramos);
-    const radarSVG = _generarRadarTelemetria(telemetria);
-
-    const fueParejoConGanador = ritmo
-        && !ritmo.esElGanador
-        && ritmo.desglosePorPE.length > 0
-        && ritmo.desglosePorPE.every(p => p.esLiderPE);
-
-    let htmlRitmo;
-    if (!ritmo) {
-        htmlRitmo = `
-            <div class="tarjeta-ritmo">
-                <div class="seccion-titulo">Ritmo respecto al ganador</div>
-                <div class="no-data">Sin tramos válidos para calcular el ritmo</div>
-            </div>`;
-    } else if (ritmo.esElGanador) {
-        htmlRitmo = `
-            <div class="tarjeta-ritmo">
-                <div class="seccion-titulo">Ritmo respecto al ganador</div>
-                <div class="ritmo-lider-mensaje">Ganador de la clasificación general</div>
-                <div class="ritmo-detalle">
-                    <span>Es el piloto de referencia contra el que se compara el resto de la categoría</span>
-                </div>
-            </div>`;
-    } else if (fueParejoConGanador) {
-        const cantPEs = ritmo.desglosePorPE.length;
-        htmlRitmo = `
-            <div class="tarjeta-ritmo">
-                <div class="seccion-titulo">Ritmo respecto al ganador</div>
-                <div class="ritmo-lider-mensaje">Sin diferencia con ${ritmo.nombreGanador} en los ${cantPEs} tramo${cantPEs !== 1 ? 's' : ''} analizados</div>
-                <div class="ritmo-detalle">
-                    <span>Analizado sobre <strong>${ritmo.totalKmsAnalizados} km</strong> cronometrados</span>
-                </div>
-            </div>`;
-    } else {
-        htmlRitmo = `
-            <div class="tarjeta-ritmo">
-                <div class="seccion-titulo">Ritmo respecto al ganador</div>
-                <div class="ritmo-numero-row">
-                    <span class="ritmo-numero">${ritmo.ritmoGlobalSegKm > 0 ? '+' : ''}${ritmo.ritmoGlobalSegKm}</span>
-                    <span class="ritmo-unidad">seg/km</span>
-                </div>
-                <div class="ritmo-detalle">
-                    <span>Analizado sobre <strong>${ritmo.totalKmsAnalizados} km</strong> cronometrados</span>
-                    <span>Diferencia total acumulada: <strong>${ritmo.totalSegDiferencia > 0 ? '+' : ''}${ritmo.totalSegDiferencia}s</strong></span>
-                    <span class="ritmo-nota">Comparado contra ${ritmo.nombreGanador}, ganador de la clasificación general</span>
-                </div>
-            </div>`;
-    }
-
-    let htmlAtaque;
-    if (ataque && ataque.comparaciones.length > 0) {
-        const items = ataque.comparaciones.map(c => {
-            // cambioSeg: negativo = recortó tiempo (mejoró), positivo = perdió tiempo (empeoró)
-            // misma convención de signo que el heatmap "Diferencias al Líder por Tramo"
-            const cambioSeg = -c.difSegundos;
-            const clase = _clasificarDelta(cambioSeg, 'Mismo ritmo');
-            const palabra = clase.label.match(/^(Recortó|Perdió)/)?.[0] || clase.label;
-
-            const signoSeg = c.difSegundos > 0 ? '-' : '+';
-
-            return `
-                <div class="ataque-item">
-                    <div class="ataque-item-tramo">${c.nombreBucle}</div>
-                    <div class="ataque-item-tiempos">
-                        <span>PE${c.peInicial}: ${c.tiempoInicial}</span>
-                        <span class="ataque-item-flecha">→</span>
-                        <span>PE${c.peFinal}: ${c.tiempoFinal}</span>
-                    </div>
-                    <div class="ataque-badge" style="background:${clase.bg};color:${clase.text};">
-                        ${palabra} ${signoSeg}${Math.abs(c.difSegundos).toFixed(2)}s
-                    </div>
-                </div>`;
-        }).join('');
-
-        htmlAtaque = `
-            <div class="tarjeta-ataque">
-                <div class="seccion-titulo">Evolución en tramos repetidos</div>
-                ${items}
-            </div>`;
-    } else {
-        htmlAtaque = `
-            <div class="tarjeta-ataque">
-                <div class="seccion-titulo">Evolución en tramos repetidos</div>
-                <div class="no-data">Sin tramos repetidos disputados por este piloto</div>
-            </div>`;
-    }
+    const ritmo  = calcularRitmoRelativoPiloto(nombrePiloto, categoria, datosPilotos, datosTramos);
+    const ataque = calcularAtaquePiloto(nombrePiloto, categoria, datosPilotos, datosTramos);
+    const puntajes = _puntajesTelemetria(telemetria, nombrePiloto, categoria, ritmo, ataque);
 
     return `
         <div class="telemetria-panel">
-            <div class="telemetria-header">
-                <div class="seccion-titulo">Telemetría de ${nombrePiloto}</div>
+            <div class="seccion-titulo">Telemetría de ${nombrePiloto}</div>
+            <div class="comp-tarjeta tel-principal">
+                <div class="tel-cabecera">
+                    <div class="tel-piloto">${nombrePiloto}</div>
+                    ${_renderDestacadosTelemetria(puntajes)}
+                </div>
+                <div class="tel-radar-grid">
+                    <div>${_generarRadarTelemetria(puntajes)}</div>
+                    <div>${_renderBarrasTelemetria(puntajes)}</div>
+                </div>
             </div>
-            <div class="telemetria-grid">
-                <div class="tarjeta-radar">
-                    ${radarSVG}
-                </div>
-                <div class="telemetria-columna-derecha">
-                    ${htmlRitmo}
-                    ${htmlAtaque}
-                </div>
+            <div class="tel-fila-inferior">
+                <div class="tel-columna">${_renderRitmoTelemetria(ritmo)}</div>
+                <div class="tel-columna">${_renderAtaqueTelemetria(ataque)}</div>
             </div>
         </div>`;
 }

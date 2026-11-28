@@ -1,3 +1,12 @@
+// ── Aspectos de la telemetría (radar, barras y cara a cara) ─────────────────
+const EJES_TELEMETRIA = [
+    { clave: 'ritmo', titulo: 'Ritmo', detalle: 'Qué tan cerca estuvo del más rápido' },
+    { clave: 'consistencia', titulo: 'Consistencia', detalle: 'Regularidad en los tramos repetidos' },
+    { clave: 'eficiencia', titulo: 'Eficiencia', detalle: 'Tramos completados y penalizaciones' },
+    { clave: 'remontada', titulo: 'Remontada', detalle: 'Posiciones y tiempo recuperados' },
+    { clave: 'ataque', titulo: 'Ataque', detalle: 'Mejora entre la primera y la última pasada' },
+];
+
 // ── Render: radar de telemetría (uno o dos pilotos) ─────────────────────────
 
 function _generarRadarTelemetria(puntajes, puntajesComparado = null) {
@@ -10,7 +19,7 @@ function _generarRadarTelemetria(puntajes, puntajesComparado = null) {
     ];
     const cx = 160, cy = 158, maxR = 104;
     const n = ejes.length;
-    const esComparacion = puntajesComparado !== null;
+    const esComparacion = true;
 
     function punto(i, r) {
         const angulo = (-90 + i * (360 / n)) * (Math.PI / 180);
@@ -67,9 +76,9 @@ function _generarRadarTelemetria(puntajes, puntajesComparado = null) {
             ${puntos.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" ${estiloVertice}/>`).join('')}`;
     }
 
-    const series = esComparacion
+    const series = puntajesComparado
         ? serie(puntajes, 'serie-a') + serie(puntajesComparado, 'serie-b')
-        : serie(puntajes, '');
+        : serie(puntajes, 'serie-a');
 
     return `
         <svg viewBox="-40 0 400 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:${esComparacion ? 560 : 420}px;height:auto;display:block;margin:0 auto;">            ${anillos}
