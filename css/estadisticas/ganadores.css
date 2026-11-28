@@ -44,7 +44,7 @@
     justify-content: center;
     gap: 5px;
     border-right: 1px solid var(--color-borde-suave);
-    background: var(--color-grafito-800);
+    background: var(--color-azul-principal);
 }
 
 .gan-pe b,
