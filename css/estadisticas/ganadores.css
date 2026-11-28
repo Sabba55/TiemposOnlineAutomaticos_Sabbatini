@@ -44,6 +44,7 @@
     justify-content: center;
     gap: 5px;
     border-right: 1px solid var(--color-borde-suave);
+    background: var(--color-grafito-800);
 }
 
 .gan-pe b,
@@ -64,7 +65,7 @@
 .gan-pe span {
     font-size: 12px;
     font-weight: 600;
-    color: var(--color-texto-suave);
+    color: white;
 }
 
 .gan-quien {
