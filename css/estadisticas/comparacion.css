@@ -129,19 +129,65 @@
 }
 
 /* ── Gráfico acumulado ── */
+.comp-g {
+    padding: 0;
+    overflow: hidden;
+}
+
+.comp-g-cabecera {
+    display: grid;
+    grid-template-columns: 1fr 260px 1fr;
+    background: #ffffff;
+    border-bottom: 2px solid var(--color-borde-suave);
+}
+
+.comp-g-piloto {
+    padding: 22px 26px 28px;
+    border-top: 6px solid var(--serie);
+    font-family: 'Orbitron', serif;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.comp-g-piloto.serie-b       { text-align: right; }
+.comp-g-piloto.comp-g-atras  { color: var(--color-texto-suave); }
+
 .comp-grafico {
     display: block;
     width: 100%;
 }
 
-.comp-grafico text      { font-size: 12px; fill: var(--color-texto-suave); }
-.comp-grafico .comp-valor { font-weight: 700; fill: var(--color-texto); }
-.comp-grilla            { stroke: #e1e6ec; stroke-width: 1; }
-.comp-cero              { stroke: var(--color-texto-suave); stroke-width: 1.5; }
-.comp-area              { fill: var(--serie); opacity: 0.14; }
-.comp-linea             { fill: none; stroke: var(--serie); stroke-width: 3; stroke-linejoin: round; }
-.comp-punto             { fill: var(--serie); stroke: #ffffff; stroke-width: 2; }
-.comp-punto-dnf         { fill: #ffffff; stroke: var(--serie); stroke-width: 3; }
+.comp-grafico text   { font-size: 12px; fill: var(--color-texto-suave); }
+.comp-grilla         { stroke: #dde3ea; stroke-width: 1; }
+.comp-cero           { stroke: var(--color-texto); stroke-width: 2; }
+.comp-g-guia         { stroke: #cfd6df; stroke-width: 1; stroke-dasharray: 3 5; }
+.comp-g-zona         { fill: var(--serie); opacity: 0.06; }
+.comp-area           { fill: var(--serie); opacity: 0.16; }
+.comp-linea          { stroke: var(--serie); stroke-width: 4; stroke-linecap: round; }
+.comp-linea-dnf      { stroke-dasharray: 10 8; }
+.comp-punto          { fill: var(--serie); stroke: #ffffff; stroke-width: 3; }
+.comp-g-largada      { fill: var(--color-texto); }
+.comp-g-etiqueta     { fill: #ffffff; stroke: var(--serie); stroke-width: 2; }
+.comp-g-final        { fill: var(--serie); }
+
+.comp-grafico .comp-g-rotulo {
+    font-family: 'Orbitron', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.comp-grafico .comp-g-valor {
+    font-family: 'Orbitron', serif;
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--color-texto);
+}
+
+.comp-grafico .comp-g-valor-chico { font-size: 10px; }
+.comp-grafico .comp-g-valor-final { fill: #ffffff; }
 
 /* ── Tramo por tramo ── */
 .comp-pe {
