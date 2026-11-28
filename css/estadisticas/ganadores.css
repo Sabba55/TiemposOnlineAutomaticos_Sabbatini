@@ -1,0 +1,326 @@
+/* ══════════════════════════════════════════════
+   GANADORES POR TRAMO
+   ══════════════════════════════════════════════ */
+.gan-seccion {
+    margin-bottom: 30px;
+    font-variant-numeric: tabular-nums;
+}
+
+.gan-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: start;
+}
+
+/* ── Tabla ── */
+.gan-tabla {
+    background: var(--color-panel-brillo);
+    border: 2px solid var(--color-borde-suave);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+}
+
+.gan-fila {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr) 210px;
+    align-items: center;
+    min-height: 92px;
+    border-left: 6px solid transparent;
+    border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.gan-compacta .gan-fila { min-height: 74px; }
+.gan-fila:last-child { border-bottom: none; }
+.gan-fila:nth-child(even) { background: var(--color-panel); }
+.gan-fila.gan-lider { border-left-color: #e09000; }
+
+.gan-pe {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-right: 1px solid var(--color-borde-suave);
+}
+
+.gan-pe b,
+.gan-chips b {
+    background: var(--color-oro);
+    color: var(--color-azul-principal);
+    border-radius: 6px;
+    font-family: 'Orbitron', serif;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.gan-pe b {
+    font-size: 13px;
+    padding: 6px 10px;
+}
+
+.gan-pe span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-texto-suave);
+}
+
+.gan-quien {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 12px 10px 18px;
+    min-width: 0;
+}
+
+.gan-logo {
+    width: 56px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+}
+
+.gan-logo img {
+    max-width: 52px;
+    max-height: 34px;
+    object-fit: contain;
+}
+
+.gan-datos {
+    min-width: 0;
+    text-align: left;
+}
+
+.gan-datos strong {
+    display: block;
+    font-family: 'Orbitron', serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-texto);
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+.gan-datos span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-texto-suave);
+}
+
+.gan-tiempo {
+    text-align: right;
+    padding-right: 22px;
+}
+
+.gan-tiempo b {
+    display: block;
+    font-family: 'Orbitron', serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--color-texto);
+    margin-bottom: 5px;
+}
+
+.gan-ventaja {
+    font-size: 12px;
+    font-weight: 700;
+    color: #15803d;
+}
+
+.gan-ventaja.gan-neutra { color: var(--color-texto-suave); }
+
+/* ── Tarjetas ── */
+.gan-tarjetas {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 250px;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 16px;
+}
+
+/* subgrid: encabezado, centro y pie quedan alineados entre las dos tarjetas */
+.gan-tarjeta {
+    grid-row: span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+    background: var(--color-panel-brillo);
+    border: 2px solid var(--color-borde-suave);
+    border-top: 6px solid #e09000;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    text-align: center;
+}
+
+.gan-etiqueta {
+    font-family: 'Orbitron', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.6;
+    text-transform: uppercase;
+    color: var(--color-texto-suave);
+    padding: 16px 28px 0;
+}
+
+.gan-centro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 14px 16px;
+}
+
+.gan-centro-completo { grid-row: span 2; }
+
+.gan-nombre {
+    font-family: 'Orbitron', serif;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.35;
+    text-transform: uppercase;
+    color: var(--color-texto);
+    overflow-wrap: anywhere;
+}
+
+.gan-empate .gan-nombre {
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.gan-empate > .gan-nombre + .gan-nombre { margin-top: 6px; }
+
+.gan-numero {
+    font-family: 'Orbitron', serif;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+    color: #e09000;
+    margin-top: 14px;
+}
+
+.gan-centro-marca .gan-numero {
+    font-size: 48px;
+    margin-top: 8px;
+}
+
+.gan-empate .gan-numero { font-size: 48px; }
+
+.gan-de {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-texto-suave);
+    margin-top: 6px;
+}
+
+.gan-marca {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.gan-marca img {
+    height: 44px;
+    max-width: 90px;
+    object-fit: contain;
+}
+
+.gan-empate .gan-marca {
+    flex-direction: row;
+    gap: 10px;
+}
+
+.gan-empate .gan-marca + .gan-marca { margin-top: 10px; }
+
+.gan-empate .gan-marca img {
+    height: 24px;
+    max-width: 46px;
+}
+
+.gan-distintos {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--color-texto-suave);
+    padding: 0 8px;
+}
+
+/* ── Pie oscuro ── */
+.gan-pie {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-height: 104px;
+    padding: 14px;
+    background: var(--color-azul-principal);
+    color: #ffffff;
+}
+
+.gan-pie small {
+    font-family: 'Orbitron', serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.gan-pie-nombre {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.gan-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.gan-chips b {
+    font-size: 12px;
+    padding: 5px 9px;
+}
+
+.gan-barra-fila {
+    display: grid;
+    grid-template-columns: 78px 1fr 20px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #cbd5e1;
+    text-align: left;
+}
+
+.gan-barra-fila span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gan-barra-fila b {
+    font-family: 'Orbitron', serif;
+    text-align: right;
+}
+
+.gan-barra {
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.gan-barra i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: #94a3b8;
+}
+
+.gan-barra-lider { color: #ffffff; }
+.gan-barra-lider .gan-barra i { background: var(--color-oro); }

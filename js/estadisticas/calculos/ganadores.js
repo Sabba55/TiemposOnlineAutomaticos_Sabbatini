@@ -18,6 +18,7 @@ window.CalculosGanadores = (function () {
                     .filter(p => p[col] && p[col].trim() !== '')
                     .map(p => ({
                         nombre: p.Nombre || p.NOMBRE || '',
+                        vehiculo: p.Vehiculo || p.VEHICULO || p.vehiculo || '',
                         tiempoSegundos: tiempoASegundos(p[col]),
                         esDNF: esDNF(p[col])
                     }))
@@ -37,6 +38,13 @@ window.CalculosGanadores = (function () {
                         ? `${tramo.Desde} - ${tramo.Hasta}`
                         : `PE ${pe}`,
                     ganador: ganador.nombre,
+                    vehiculo: ganador.vehiculo,
+                    kms: distancia && !isNaN(distancia) && distancia > 0 ? distancia : null,
+                    tiempoSegundos: ganador.tiempoSegundos,
+                    // Ventaja en segundos sobre el 2° (null si hay un solo tiempo)
+                    ventaja: ordenados[1]
+                        ? ordenados[1].tiempoSegundos - ganador.tiempoSegundos
+                        : null,
                     tiempo: segundosATiempo(ganador.tiempoSegundos, 2),
                     velocidad
                 };
@@ -84,7 +92,10 @@ window.CalculosGanadores = (function () {
             .filter(([, v]) => v === maxVictorias)
             .map(([marca, victorias]) => ({ marca, victorias }));
 
-        return { marcasLideres, todosDistintos: maxVictorias === 1 && ordenados.length > 1 };
+        // Todas las marcas que ganaron algún tramo, de mayor a menor
+        const reparto = ordenados.map(([marca, victorias]) => ({ marca, victorias }));
+
+        return { marcasLideres, reparto, todosDistintos: maxVictorias === 1 && ordenados.length > 1 };
     }
 
     return {
