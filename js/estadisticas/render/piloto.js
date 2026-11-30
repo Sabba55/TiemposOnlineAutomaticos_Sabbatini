@@ -221,7 +221,11 @@ function _renderRitmoTelemetria(ritmo) {
         );
     }
 
-    const masLento = ritmo.ritmoGlobalSegKm > 0;
+    const segPorKm = Number(ritmo.ritmoGlobalSegKm);
+    const comparacion = segPorKm > 0 ? 'más lento que'
+        : segPorKm < 0 ? 'más rápido que'
+        : 'al mismo ritmo que';
+
     const signo = valor => (valor > 0 ? '+' : '');
 
     return `
@@ -233,7 +237,7 @@ function _renderRitmoTelemetria(ritmo) {
                     <span class="tel-ritmo-unidad">s/km</span>
                 </div>
                 <div class="tel-ritmo-frase">
-                    ${masLento ? 'más lento' : 'más rápido'} que <strong>${ritmo.nombreGanador}</strong>,
+                    ${comparacion} que <strong>${ritmo.nombreGanador}</strong>,
                     <span>ganador de la clasificación general</span>
                 </div>
             </div>
