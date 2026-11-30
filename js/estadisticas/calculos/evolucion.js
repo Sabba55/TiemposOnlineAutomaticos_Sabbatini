@@ -251,7 +251,10 @@ window.CalculosEvolucion = (function () {
                 if (pos !== undefined && pos <= 5) puntos.push({ pe, pos });
             }
             const posFinal = snapshots[ultimoPE - 1][nombre] ?? null;
-            return { nombre, puntos, posFinal };
+            // Posición en cada PE (null = sin posición todavía), también fuera del top 5
+            const posiciones = snapshots.map(snap => snap[nombre] ?? null);
+            const enTopFinal = posFinal !== null && posFinal <= 5;
+            return { nombre, puntos, posFinal, posiciones, enTopFinal };
         });
 
         series.sort((a, b) => (a.posFinal ?? 999) - (b.posFinal ?? 999));
