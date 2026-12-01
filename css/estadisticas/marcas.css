@@ -1,0 +1,276 @@
+/* ══════════════════════════════════════════════
+   MARCAS (pestaña General)
+   ══════════════════════════════════════════════ */
+.tm-panel {
+    margin-bottom: 30px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 2px solid var(--color-borde-suave);
+    border-radius: 18px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── Cabecera ── */
+.tm-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 24px;
+    background: linear-gradient(135deg, var(--color-azul-principal) 0%, var(--color-grafito-800) 100%);
+    border-bottom: 4px solid #e09000;
+    color: #ffffff;
+}
+
+.tm-titulo {
+    font-family: 'Orbitron', serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.tm-datos {
+    display: flex;
+    gap: 14px;
+}
+
+.tm-dato {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+}
+
+.tm-dato-valor {
+    font-family: 'Orbitron', serif;
+    font-size: 30px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.tm-dato-valor small {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+.tm-dato-rojo {
+    color: #f87171;
+}
+
+.tm-dato-titulo {
+    font-family: 'Orbitron', serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--color-oro);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.tm-dato-detalle {
+    margin-top: 5px;
+    font-size: 12.5px;
+    color: #cbd5e1;
+}
+
+/* ── Tabla ── */
+.tm-grilla {
+    display: grid;
+    grid-template-columns: 230px 120px 290px 120px minmax(0, 1fr);
+    align-items: center;
+    padding: 0 24px 0 18px;
+    border-left: 6px solid transparent;
+}
+
+.tm-encabezado {
+    height: 44px;
+    background: var(--color-panel);
+    border-bottom: 2px solid var(--color-borde-suave);
+    font-family: 'Orbitron', serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--color-texto-suave);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.tm-centrado {
+    text-align: center;
+}
+
+.tm-fila {
+    min-height: 64px;
+}
+
+.tm-fila + .tm-fila {
+    border-top: 1px solid #e2e8f0;
+}
+
+.tm-lider {
+    background: #fffaf0;
+    border-left-color: #e09000;
+}
+
+.tm-marca {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--color-texto);
+}
+
+.tm-logo {
+    width: 52px;
+    display: flex;
+    justify-content: center;
+}
+
+.tm-logo img {
+    height: 28px;
+    max-width: 52px;
+    object-fit: contain;
+}
+
+.tm-largaron,
+.tm-ganados {
+    font-family: 'Orbitron', serif;
+    text-align: center;
+    color: var(--color-texto);
+}
+
+.tm-largaron {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.tm-ganados {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.tm-ganados.tm-cero {
+    font-size: 20px;
+    color: #b6bec9;
+}
+
+/* ── Finalizaron sin DNF ── */
+.tm-muy-alto { --tm-color: #15803d; --tm-fondo: #dcfce7; --tm-texto: #166534; }
+.tm-alto     { --tm-color: #65a30d; --tm-fondo: #ecfccb; --tm-texto: #3f6212; }
+.tm-medio    { --tm-color: #eab308; --tm-fondo: #fef9c3; --tm-texto: #854d0e; }
+.tm-bajo     { --tm-color: #ea580c; --tm-fondo: #ffedd5; --tm-texto: #9a3412; }
+.tm-muy-bajo { --tm-color: #dc2626; --tm-fondo: #fee2e2; --tm-texto: #991b1b; }
+
+.tm-finalizaron {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 28px 0 14px;
+}
+
+.tm-porcentaje {
+    width: 76px;
+    flex-shrink: 0;
+    padding: 6px 0;
+    border-radius: 8px;
+    background: var(--tm-fondo);
+    color: var(--tm-texto);
+    font-family: 'Orbitron', serif;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.tm-avance {
+    flex: 1;
+}
+
+.tm-pista {
+    height: 8px;
+    overflow: hidden;
+    background: #e2e8f0;
+    border-radius: 5px;
+}
+
+.tm-pista div {
+    height: 100%;
+    background: var(--tm-color);
+}
+
+.tm-avance small {
+    display: block;
+    margin-top: 5px;
+    font-size: 11.5px;
+    color: var(--color-texto-suave);
+}
+
+/* ── Ganados por categoría ── */
+.tm-categorias {
+    padding: 6px 0 6px 18px;
+}
+
+.tm-pila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-width: fit-content;
+    max-width: 100%;
+}
+
+.tm-pila span {
+    flex-basis: 0;
+    min-width: max-content;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tm-pila b {
+    font-family: 'Orbitron', serif;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.tm-sin-ganados {
+    font-size: 12.5px;
+    color: #94a3b8;
+}
+
+/* ── Leyenda ── */
+.tm-leyenda {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 12px 24px;
+    background: var(--color-azul-principal);
+    color: #cbd5e1;
+    font-size: 12px;
+}
+
+.tm-leyenda strong {
+    color: #ffffff;
+}
+
+.tm-leyenda i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 7px;
+    vertical-align: -1px;
+    border-radius: 3px;
+    background: var(--tm-color);
+}

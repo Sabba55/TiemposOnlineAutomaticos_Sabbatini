@@ -154,14 +154,6 @@ function renderizarEstadisticasGenerales() {
                <div class="no-data">Sin información</div>
            </div>`;
 
-    const htmlKms = kms
-        ? `<div class="tarjeta-resumen" style="text-align:center;">
-            <div class="seccion-titulo">Kilómetros totales</div>
-            <div class="tarjeta-valor" style="font-size:42px;">${kms} <span style="font-size:22px;font-weight:700;color:var(--color-texto-suave);">km</span></div>
-            <div class="tarjeta-label">cronometrados en ${datosTramos.length} PE${datosTramos.length !== 1 ? 's' : ''}</div>
-        </div>`
-        : '';
-
     const htmlMayorSancion = mayorSancion
         ? `<div class="tarjeta-velocidad" style="--accent:#dc2626;">
                <div class="seccion-titulo">Piloto mas sancionado</div>
@@ -199,15 +191,7 @@ function renderizarEstadisticasGenerales() {
             ${htmlPorcentaje}
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;margin-bottom:30px;align-items:center;">
-            <div>
-                ${_renderTablaMarcas(tablaMarcas)}
-            </div>
-            <div style="display:flex;flex-direction:column;gap:20px;">
-                ${htmlKms}
-                ${_renderTramoConMasDNFs(tramoMasDNFs)}
-            </div>
-        </div>
+        ${_renderMarcas(tablaMarcas, kms, datosTramos.length, tramoMasDNFs)}
 
         <div class="fila-inferior" style="grid-template-columns:${colsFila};">
             ${_renderVelocidad(tramoRapido)}
