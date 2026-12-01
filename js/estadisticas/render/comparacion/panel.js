@@ -10,7 +10,7 @@ function _renderRadarComparacion(datos) {
         { clave: 'consistencia', titulo: 'Consistencia', detalle: 'Regularidad en los tramos repetidos' },
         { clave: 'eficiencia', titulo: 'Eficiencia', detalle: 'Tramos completados y penalizaciones' },
         { clave: 'remontada', titulo: 'Remontada', detalle: 'Posiciones y tiempo recuperados' },
-        { clave: 'ataque', titulo: 'Ataque', detalle: 'Mejora entre la primera y la última pasada' },
+        { clave: 'ataque', titulo: 'Ataque', detalle: 'Cercanía al más rápido en la última pasada y mejora' },
     ];
 
     // Solo se comparan los aspectos con datos de los dos pilotos

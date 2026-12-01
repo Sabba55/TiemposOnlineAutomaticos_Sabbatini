@@ -50,13 +50,17 @@ window.CalculosTelemetria = (function () {
             consistenciaPuntaje = Math.max(0, Math.min(100, Math.round(100 - (cv * 20))));
         }
 
-        // 3. Agresividad / Ataque (Evolución en Tramos Repetidos)
+        // 3. Ataque (tramos repetidos): 70% cercanía al más rápido en la última pasada
+        //    y 30% cuánto le recortó respecto de la primera
         const datosAtaque = calcularAtaquePiloto(nombrePiloto, categoria, pilotos, tramos);
         let ataquePuntaje = 50;
-        if (datosAtaque && datosAtaque.mejoraPromedioPct !== null) {
-            // Si mejoró un 3% o más = 100 ptos; Si empeoró un -3% o más = 0 ptos
-            const pct = datosAtaque.mejoraPromedioPct;
-            ataquePuntaje = Math.max(0, Math.min(100, Math.round(50 + (pct * 16.66))));
+        if (datosAtaque) {
+            const limitar = valor => Math.max(0, Math.min(100, valor));
+            // Cercanía: a 0% = 100 ptos; a 15% o más = 0 ptos
+            const cercania = limitar(100 - (datosAtaque.distanciaFinalPct * 6.66));
+            // Recorte: sin cambios = 50 ptos; 3% o más = 100 ptos; -3% o menos = 0 ptos
+            const recorte = limitar(50 + (datosAtaque.recortePct * 16.66));
+            ataquePuntaje = Math.round(cercania * 0.7 + recorte * 0.3);
         }
 
         // 4. Eficiencia (Penalizaciones y % de DNFs)
@@ -112,12 +116,23 @@ window.CalculosTelemetria = (function () {
             gruposPorNombre[clave].push(t);
         });
 
-        const piloto = pilotosDeCat(categoria, pilotos, tramos)
-            .find(p => (p.Nombre || p.NOMBRE) === nombrePiloto);
+        const poolCat = pilotosDeCat(categoria, pilotos, tramos);
+        const piloto = poolCat.find(p => (p.Nombre || p.NOMBRE) === nombrePiloto);
         if (!piloto) return null;
 
+        // % que le faltó para igualar al más rápido de la categoría en ese PE (0 = fue el más rápido)
+        const distanciaAlMejor = (segundos, pe) => {
+            const mejor = Math.min(...poolCat
+                .map(p => p[`SS${pe}`])
+                .filter(t => t && !esDNF(t))
+                .map(t => tiempoASegundos(t))
+                .filter(s => s < 999999));
+            return ((segundos - mejor) / mejor) * 100;
+        };
+
         const comparaciones = [];
-        let sumaPorcentajesMejora = 0;
+        let sumaDistanciaFinal = 0;
+        let sumaRecorte = 0;
 
         Object.entries(gruposPorNombre).forEach(([nombreBucle, pes]) => {
             if (pes.length < 2) return; // Se necesitan al menos 2 pasadas por el mismo tramo
@@ -137,9 +152,12 @@ window.CalculosTelemetria = (function () {
             if (seg1 >= 999999 || seg2 >= 999999) return;
 
             const difSeg = seg1 - seg2; // Si es > 0, mejoró (hizo menos tiempo en el 2° paso)
-            const mejoraPct = (difSeg / seg1) * 100;
+            const distanciaInicial = distanciaAlMejor(seg1, pe1.PE);
+            const distanciaFinal = distanciaAlMejor(seg2, pe2.PE);
 
-            sumaPorcentajesMejora += mejoraPct;
+            sumaDistanciaFinal += distanciaFinal;
+            sumaRecorte += distanciaInicial - distanciaFinal; // > 0: se acercó al más rápido
+
             comparaciones.push({
                 nombreBucle,
                 peInicial: pe1.PE,
@@ -149,7 +167,7 @@ window.CalculosTelemetria = (function () {
                 segInicial: seg1,
                 segFinal: seg2,
                 difSegundos: difSeg,
-                mejoraPct: mejoraPct.toFixed(2),
+                mejoraPct: ((difSeg / seg1) * 100).toFixed(2),
                 esMejora: difSeg > 0
             });
         });
@@ -158,7 +176,8 @@ window.CalculosTelemetria = (function () {
 
         return {
             comparaciones,
-            mejoraPromedioPct: (sumaPorcentajesMejora / comparaciones.length)
+            distanciaFinalPct: sumaDistanciaFinal / comparaciones.length,
+            recortePct: sumaRecorte / comparaciones.length
         };
     }
 
