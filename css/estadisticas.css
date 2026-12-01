@@ -705,71 +705,117 @@ tbody tr:nth-child(even) td { background-color: var(--color-panel-brillo); }
    FILTRO DE PILOTO (fila inferior)
    ══════════════════════════════════════════════ */
 .filtro-piloto-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 26px;
     margin: 20px 0 14px;
-    flex-wrap: wrap;
+    padding: 20px 28px 22px;
+    background: var(--color-azul-principal);
+    border-radius: 16px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+}
+
+.filtro-piloto-campo {
+    min-width: 0;
 }
 
 .filtro-piloto-label {
+    display: block;
+    margin-bottom: 10px;
+    text-align: left;
+    font-family: 'Orbitron', serif;
     font-size: 12px;
     font-weight: 700;
-    color: var(--color-texto-suave);
+    color: #ffa600;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 1.5px;
+}
+
+.filtro-piloto-control {
+    display: flex;
+    gap: 10px;
 }
 
 .select-filtro-piloto {
-    padding: 9px 14px;
-    border-radius: 8px;
-    border: 1.5px solid var(--color-borde-suave);
-    font-size: 13px;
-    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 46px 0 18px;
+    border-radius: 10px;
+    border: 2px solid #ffffff;
+    font-size: 15px;
+    font-weight: 700;
     color: var(--color-texto);
-    background-color: var(--color-panel-brillo);
+    background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23161c25' stroke-width='2.5'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 18px center;
+    appearance: none;
+    -webkit-appearance: none;
     cursor: pointer;
-    min-width: 200px;
-    transition: border-color 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.select-filtro-piloto.activo,
 .select-filtro-piloto:hover,
 .select-filtro-piloto:focus {
-    border-color: var(--color-azul-principal);
+    border-color: #e09000;
     outline: none;
+}
+
+.select-filtro-piloto.activo,
+.select-filtro-piloto:focus {
+    box-shadow: 0 0 0 3px rgba(224, 144, 0, 0.25);
 }
 
 .select-filtro-piloto:disabled {
     cursor: not-allowed;
-    opacity: 0.55;
-    background-color: var(--color-panel);
-    border-color: var(--color-borde-suave);
+    color: #94a3b8;
+    background-color: #1c263b;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E");
+    border-color: #2c374e;
 }
 
-.btn-limpiar-filtro {
-    background: linear-gradient(135deg, var(--color-grafito-700) 0%, var(--color-grafito-800) 100%);
-    color: var(--color-texto-claro);
+.btn-quitar-piloto {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     border: none;
-    padding: 10px 20px;
+    border-radius: 10px;
+    background: #dc2626;
+    color: #ffffff;
     cursor: pointer;
-    border-radius: 8px;
-    font-family: 'Orbitron', serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    transition: all 0.3s ease;
-    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.24);
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.btn-limpiar-filtro:hover {
+.btn-quitar-piloto:hover {
+    background: #b91c1c;
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.32);
-    background: linear-gradient(135deg, var(--color-azul-principal-hover) 0%, var(--color-grafito-700) 100%);
 }
 
-.btn-limpiar-filtro:active {
+.btn-quitar-piloto:active {
     transform: translateY(0);
+}
+
+.btn-quitar-piloto:disabled {
+    background: #4b4f58;
+    color: #e5e7eb;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.filtro-piloto-vs {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: #94a3b8;
 }
 
 /* ── Heatmap animación ── */

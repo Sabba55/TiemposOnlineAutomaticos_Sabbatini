@@ -48,8 +48,22 @@ function _opcionesPilotos(nombres, seleccionado) {
         .join('');
 }
 
+const ICONO_X = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>`;
+
+const ICONO_CANDADO = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+
+// Botón rojo con X; si está bloqueado queda gris y con candado
+function _botonQuitar(accion, ayuda, bloqueado) {
+    return `
+        <button type="button" class="btn-quitar-piloto" onclick="${accion}"
+            title="${ayuda}" aria-label="${ayuda}"${bloqueado ? ' disabled' : ''}>
+            ${bloqueado ? ICONO_CANDADO : ICONO_X}
+        </button>`;
+}
+
 function renderizarFiltroPiloto(categoria, pilotoFiltro, pilotoComparar) {
-    const pilotos = pilotosParaSelector(categoria, datosPilotos, datosTramos)        .map(p => p.Nombre || p.NOMBRE || '')
+    const pilotos = pilotosParaSelector(categoria, datosPilotos, datosTramos)
+        .map(p => p.Nombre || p.NOMBRE || '')
         .filter(Boolean)
         .sort((a, b) => a.localeCompare(b, 'es'));
 
@@ -62,23 +76,38 @@ function renderizarFiltroPiloto(categoria, pilotoFiltro, pilotoComparar) {
         setPilotoComparar(null);
         pilotoComparar = null;
     }
-    
+
     // No se puede comparar un piloto consigo mismo
     const rivales = pilotos.filter(nombre => nombre !== pilotoFiltro);
 
+    // El piloto principal no se puede quitar mientras haya una comparación
+    const ayudaPiloto = pilotoComparar ? 'Primero quitá la comparación'
+        : pilotoFiltro ? 'Quitar piloto'
+        : 'No hay piloto elegido';
+
     return `
         <div class="filtro-piloto-row">
-            <label for="filtroPilotoSelect" class="filtro-piloto-label">Ver datos de:</label>
-            <select id="filtroPilotoSelect" class="select-filtro-piloto" onchange="aplicarFiltroPiloto(this.value)">
-                <option value=""${pilotoFiltro ? '' : ' selected'}>Todos los pilotos</option>
-                ${_opcionesPilotos(pilotos, pilotoFiltro)}
-            </select>
-            <label for="compararPilotoSelect" class="filtro-piloto-label">Comparar con:</label>
-            <select id="compararPilotoSelect" class="select-filtro-piloto" onchange="aplicarComparacion(this.value)"${pilotoFiltro ? '' : ' disabled'}>
-                <option value=""${pilotoComparar ? '' : ' selected'}>Sin comparar</option>
-                ${pilotoFiltro ? _opcionesPilotos(rivales, pilotoComparar) : ''}
-            </select>
-            <button class="btn-limpiar-filtro" onclick="limpiarFiltroPiloto()">Borrar filtro</button>
+            <div class="filtro-piloto-campo">
+                <label for="filtroPilotoSelect" class="filtro-piloto-label">Ver datos de:</label>
+                <div class="filtro-piloto-control">
+                    <select id="filtroPilotoSelect" class="select-filtro-piloto${pilotoFiltro ? ' activo' : ''}" onchange="aplicarFiltroPiloto(this.value)">
+                        <option value=""${pilotoFiltro ? '' : ' selected'}>Todos los pilotos</option>
+                        ${_opcionesPilotos(pilotos, pilotoFiltro)}
+                    </select>
+                    ${_botonQuitar('limpiarFiltroPiloto()', ayudaPiloto, !pilotoFiltro || Boolean(pilotoComparar))}
+                </div>
+            </div>
+            <div class="filtro-piloto-vs">VS</div>
+            <div class="filtro-piloto-campo">
+                <label for="compararPilotoSelect" class="filtro-piloto-label">Comparar con:</label>
+                <div class="filtro-piloto-control">
+                    <select id="compararPilotoSelect" class="select-filtro-piloto${pilotoComparar ? ' activo' : ''}" onchange="aplicarComparacion(this.value)"${pilotoFiltro ? '' : ' disabled'}>
+                        <option value=""${pilotoComparar ? '' : ' selected'}>Sin comparar</option>
+                        ${pilotoFiltro ? _opcionesPilotos(rivales, pilotoComparar) : ''}
+                    </select>
+                    ${_botonQuitar("aplicarComparacion('')", pilotoComparar ? 'Quitar comparación' : 'No hay comparación', !pilotoComparar)}
+                </div>
+            </div>
         </div>`;
 }
 
