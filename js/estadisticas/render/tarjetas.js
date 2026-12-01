@@ -73,12 +73,10 @@ function _renderConsistenteGeneral(consistente) {
 }
 
 function _fmtDif(seg) {
-    const total = Math.abs(seg);
-    const m  = Math.floor(total / 60);
-    const s  = Math.floor(total % 60);
-    const dec = Math.round((total % 1) * 10);
-    const sStr = dec > 0 ? `${s}.${dec}s` : `${s}s`;
-    return m > 0 ? `${m}m ${sStr}` : sStr;
+    const ms = Math.round(Math.abs(seg) * 1000);
+    const m = Math.floor(ms / 60000);
+    const s = ((ms % 60000) / 1000).toFixed(3);
+    return m > 0 ? `${m}m ${s}s` : `${s}s`;
 }
 
 function _fmtDifFinal(seg) {

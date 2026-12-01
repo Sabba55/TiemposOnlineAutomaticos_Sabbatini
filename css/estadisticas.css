@@ -152,7 +152,7 @@ body {
     color: var(--color-texto-suave);
 }
 
-.loading::after {
+.loading:not(:has(*))::after {
     content: '...';
     animation: dots 1.5s steps(4, end) infinite;
 }
