@@ -7,10 +7,22 @@ function _escalaComparacion(valores) {
     const mayor = Math.max(maximoA, maximoB);
 
     const pasos = [0.5, 1, 2, 5, 10, 20, 30, 60, 120, 300, 600];
-    const paso = pasos.find(p => p * 4 >= mayor) || Math.ceil(mayor / 4);
+    const paso = pasos.find(p => p * 4 >= mayor) || Math.ceil(mayor / 4 / 600) * 600;
     const tope = maximo => Math.max(2, Math.ceil(maximo / paso) + 1) * paso;
 
     return { paso, arriba: tope(maximoA), abajo: -tope(maximoB) };
+}
+
+function _fmtValorGrafico(segundos) {
+    return _fmtDiferenciaComparacion(segundos).replace(/s$/, ' s');
+}
+
+function _fmtEjeGrafico(segundos) {
+    const v = Math.abs(segundos);
+    if (v < 120) return `${v} s`;
+    if (v % 60 === 0) return `${v / 60} min`;
+    const total = Math.round(v);
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
 function _renderGraficoComparacion(datos) {
@@ -46,7 +58,7 @@ function _renderGraficoComparacion(datos) {
         const esCero = Math.abs(v) < 0.001;
         grilla += `
             <line x1="${izquierda}" x2="${ancho - derecha}" y1="${y(v)}" y2="${y(v)}" class="${esCero ? 'comp-cero' : 'comp-grilla'}"/>
-            <text x="${izquierda - 14}" y="${y(v) + 4}" text-anchor="end">${esCero ? '0' : `${Math.abs(v)} s`}</text>`;
+            <text x="${izquierda - 14}" y="${y(v) + 4}" text-anchor="end">${esCero ? '0' : _fmtEjeGrafico(v)}</text>`;
     }
 
     const guias = acumulado.map((p, i) => `
@@ -84,19 +96,21 @@ function _renderGraficoComparacion(datos) {
         const esUltimo = i === cantidad - 1;
         const detalle = p.diferencia === 0
             ? 'Igualados'
-            : `${p.diferencia > 0 ? nombreA : nombreB} adelante por ${Math.abs(p.diferencia).toFixed(3)} s`;
+            : `${p.diferencia > 0 ? nombreA : nombreB} adelante por ${_fmtValorGrafico(p.diferencia)}`;
         const quienDNF = [p.dnfA ? nombreA : '', p.dnfB ? nombreB : ''].filter(Boolean).join(' y ');
 
         // Si no entran todas las etiquetas queda la última; el resto se ve al pasar el mouse
         let etiqueta = '';
         if (anchoEtiqueta >= 78 || esUltimo) {
-            const w = Math.max(anchoEtiqueta, 90);
+            const texto = _fmtValorGrafico(p.diferencia);
+            const w0 = Math.max(anchoEtiqueta, 90);
+            const w = Math.max(w0, texto.length * (w0 < 100 ? 8.5 : 11) + 16);
             const ex = Math.min(px - w / 2, ancho - w - 4);
             const ey = p.diferencia >= 0 || esUltimo ? py - 46 : py + 16;
 
             etiqueta = `
                 <rect x="${ex}" y="${ey}" width="${w}" height="30" rx="8" class="comp-g-etiqueta ${lado(p.diferencia)}${esUltimo ? ' comp-g-final' : ''}"/>
-                <text x="${ex + w / 2}" y="${ey + 20}" text-anchor="middle" class="comp-g-valor${esUltimo ? ' comp-g-valor-final' : ''}${w < 100 ? ' comp-g-valor-chico' : ''}">${Math.abs(p.diferencia).toFixed(3)} s</text>`;
+                <text x="${ex + w / 2}" y="${ey + 20}" text-anchor="middle" class="comp-g-valor${esUltimo ? ' comp-g-valor-final' : ''}${w0 < 100 ? ' comp-g-valor-chico' : ''}">${texto}</text>`;
         }
 
         return `

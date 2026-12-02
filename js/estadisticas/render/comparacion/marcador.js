@@ -1,4 +1,15 @@
 // ── Render: marcador del cara a cara ────────────────────────────────────────
+function _fmtDiferenciaComparacion(segundos) {
+    const ms = Math.round(Math.abs(segundos) * 1000);
+    const minutos = Math.floor(ms / 60000);
+    const resto = ms % 60000;
+    const seg = Math.floor(resto / 1000);
+    const milis = String(resto % 1000).padStart(3, '0');
+
+    return minutos > 0
+        ? `${minutos}:${String(seg).padStart(2, '0')}.${milis}`
+        : `${seg}.${milis}s`;
+}
 
 function _renderMarcadorComparacion(datos) {
     const { marcador, filas, nombreA, nombreB } = datos;
@@ -26,8 +37,7 @@ function _renderMarcadorComparacion(datos) {
     const resumen = marcador.tramosComparados === 0
         ? '<div class="no-data">No hay tramos terminados por los dos pilotos</div>'
         : `<div class="comp-datos">
-               ${dato(`${Math.abs(marcador.diferencia).toFixed(2)} s`,
-                    hayDiferencia ? `ventaja de ${nombreAdelante}` : 'sin diferencia')}
+               ${dato(_fmtDiferenciaComparacion(marcador.diferencia),                    hayDiferencia ? `ventaja de ${nombreAdelante}` : 'sin diferencia')}
                ${marcador.segPorKm !== null
                     ? dato(`${Math.abs(marcador.segPorKm).toFixed(3)} s/km`,
                         hayDiferencia ? `a favor de ${nombreAdelante}` : 'mismo ritmo')
@@ -42,8 +52,7 @@ function _renderMarcadorComparacion(datos) {
         if (f.comparable) {
             if (f.diferencia > 0) lado = 'a';
             if (f.diferencia < 0) lado = 'b';
-            texto = f.diferencia === 0 ? 'Empate' : `${Math.abs(f.diferencia).toFixed(2)}s`;
-        } else if (f.a.estado === 'dnf' || f.b.estado === 'dnf') {
+            texto = f.diferencia === 0 ? 'Empate' : _fmtDiferenciaComparacion(f.diferencia);        } else if (f.a.estado === 'dnf' || f.b.estado === 'dnf') {
             texto = 'DNF';
         }
 
