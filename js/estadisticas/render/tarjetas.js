@@ -1,28 +1,5 @@
 // velocidad, consistente, remontadas, disputado, perdidas
 
-
-function _renderVelocidad(velocidadMax) {
-    if (!velocidadMax) {
-        return `
-            <div class="tarjeta-velocidad">
-                <div class="seccion-titulo">Velocidad promedio más alta</div>
-                <div class="no-data">Sin datos de distancia</div>
-            </div>`;
-    }
-    return `
-        <div class="tarjeta-velocidad">
-            <div class="seccion-titulo">Velocidad promedio más alta</div>
-            <div class="velocidad-piloto">${velocidadMax.piloto}</div>
-            <div class="velocidad-numero-row">
-                <span class="velocidad-numero">${velocidadMax.velocidad}</span>
-                <span class="velocidad-unidad">km/h</span>
-            </div>
-            <div class="velocidad-detalle">
-                <span>Tiempo: ${velocidadMax.tiempo} | ${velocidadMax.pe}${velocidadMax.kms ? `  ${velocidadMax.kms} km` : ''}</span>
-            </div>
-        </div>`;
-}
-
 function _renderConsistenteGeneral(consistente) {
     if (!consistente) {
         return `
@@ -56,96 +33,6 @@ function _fmtDifFinal(seg) {
     return `+${_fmtDif(seg)}`;
 }
 
-function _renderTramoDisputado(tramoDisputado) {
-    const fmtDifDisputado = seg => {
-        const total = Math.abs(seg);
-        const m   = Math.floor(total / 60);
-        const s   = Math.floor(total % 60);
-        const dec = String(Math.round((total % 1) * 1000)).padStart(3, '0');
-        const sStr = `${s}.${dec}s`;
-        return m > 0 ? `${m}m ${sStr}` : sStr;
-    };
-
-    if (!tramoDisputado) {
-        return `
-            <div class="tarjeta-disputado">
-                <div class="seccion-titulo">Tramo más disputado</div>
-                <div class="no-data">Sin información</div>
-            </div>`;
-    }
-    return `
-        <div class="tarjeta-disputado">
-            <div class="seccion-titulo">Tramo más disputado</div>
-            <div class="disputado-header">
-                <span class="disputado-pe" style="font-size:12px">PE ${tramoDisputado.pe}</span>
-                <span class="disputado-nombre">| ${tramoDisputado.nombre}</span>
-            </div>
-            <div class="disputado-dif">${fmtDifDisputado(tramoDisputado.difSegundos)}</div>
-            <div class="disputado-dif-label">de diferencia entre 1° y 2°</div>
-            <div class="disputado-tiempos">
-                <span>
-                    <span class="disputado-badge disputado-badge-1">1</span>
-                    <span style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;">
-                        <span style="font-size:11px;font-weight:600;color:#334155;">${tramoDisputado.piloto1}</span>
-                        <span>${tramoDisputado.tiempo1}</span>
-                    </span>
-                </span>
-                <span>
-                    <span class="disputado-badge disputado-badge-2">2</span>
-                    <span style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;">
-                        <span style="font-size:11px;font-weight:600;color:#334155;">${tramoDisputado.piloto2}</span>
-                        <span>${tramoDisputado.tiempo2}</span>
-                    </span>
-                </span>
-            </div>
-        </div>`;
-}
-
-function _renderTramoDisputadoPiloto(tramoDisputado) {
-    const fmtDifDisputado = seg => {
-        const total = Math.abs(seg);
-        const m   = Math.floor(total / 60);
-        const s   = Math.floor(total % 60);
-        const dec = String(Math.round((total % 1) * 1000)).padStart(3, '0');
-        const sStr = `${s}.${dec}s`;
-        return m > 0 ? `${m}m ${sStr}` : sStr;
-    };
-
-    if (!tramoDisputado) {
-        return `
-            <div class="tarjeta-disputado">
-                <div class="seccion-titulo">Tramo más disputado</div>
-                <div class="no-data">Sin información</div>
-            </div>`;
-    }
-    return `
-        <div class="tarjeta-disputado">
-            <div class="seccion-titulo">Tramo más disputado</div>
-            <div class="disputado-header">
-                <span class="disputado-pe" style="font-size:12px">PE ${tramoDisputado.pe}</span>
-                <span class="disputado-nombre">| ${tramoDisputado.nombre}</span>
-            </div>
-            <div class="disputado-dif">${fmtDifDisputado(tramoDisputado.difSegundos)}</div>
-            <div class="disputado-dif-label">de diferencia con el ganador del tramo</div>
-            <div class="disputado-tiempos">
-                <span>
-                    <span class="disputado-badge disputado-badge-1">1</span>
-                    <span style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;">
-                        <span style="font-size:11px;font-weight:600;color:#334155;">${tramoDisputado.piloto1}</span>
-                        <span>${tramoDisputado.tiempo1}</span>
-                    </span>
-                </span>
-                <span>
-                    <span class="disputado-badge disputado-badge-2">${tramoDisputado.posicionPropio}</span>
-                    <span style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;">
-                        <span style="font-size:11px;font-weight:600;color:#334155;">${tramoDisputado.piloto2}</span>
-                        <span>${tramoDisputado.tiempo2}</span>
-                    </span>
-                </span>
-            </div>
-        </div>`;
-}
-
 // ── Tarjetas de datos destacados (consistente, remontadas, posiciones perdidas) ──
 // Estructura común: encabezado con icono + etiqueta, piloto, número grande,
 // visual chica (escala, barra o pista de posiciones) y fila de datos abajo.
@@ -155,7 +42,9 @@ const ICONOS_TARJETA = {
     subida:  '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     flecha:  '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>',
     bajada:  '<path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/>',
-    escudo:  '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>'
+    escudo:  '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+    velocidad: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M7 18h.01M17 18h.01"/>',
+    bandera: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'
 };
 
 function _escaparTarjeta(texto) {
@@ -172,36 +61,6 @@ function _fmtGrande(seg) {
     return m > 0
         ? { valor: `${m}:${String(s).padStart(2, '0')}.${dec}`, unidad: '' }
         : { valor: `${s}.${dec}`, unidad: 's' };
-}
-
-function _tarjetaDato({ clase, color, icono, titulo, insignia, nombre, numero, unidad, descripcion, visual = '', datos = [] }) {
-    const filaDatos = datos.length
-        ? `<div class="td-datos">${datos.map(([etiqueta, valor]) => `
-                <div><span>${etiqueta}</span><b>${valor}</b></div>`).join('')}
-           </div>`
-        : '';
-
-    return `
-        <div class="tarjeta-dato ${clase}" style="--td-color:${color}">
-            <div class="td-encabezado">
-                <span class="td-icono"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icono}</svg></span>
-                <span class="td-titulo">${titulo}</span>
-                ${insignia ? `<span class="td-insignia">${insignia}</span>` : ''}
-            </div>
-            <div class="td-piloto">${_escaparTarjeta(nombre)}</div>
-            <div class="td-numero">${numero}${unidad ? `<small>${unidad}</small>` : ''}</div>
-            <div class="td-descripcion">${descripcion}</div>
-            <div class="td-visual">${visual}</div>
-            ${filaDatos}
-        </div>`;
-}
-
-function _tarjetaDatoVacia(clase, titulo) {
-    return `
-        <div class="tarjeta-dato ${clase}">
-            <div class="td-encabezado"><span class="td-titulo">${titulo}</span></div>
-            <div class="no-data">Sin información</div>
-        </div>`;
 }
 
 // Escala horizontal con marcador (0% = muy regular · 5% o más = irregular)
@@ -280,7 +139,7 @@ function _renderConsistente(consistente, categoria) {
         insignia: posFin !== null ? `Finalizó ${posFin}°` : '',
         nombre: consistente.nombre,
         numero: `${consistente.desvio}%`,
-        descripcion: 'variación promedio entre pasadas',
+        descripcion: 'Variación promedio entre pasadas',
         visual: _visualConsistencia(cv),
         datos: [['Regularidad', _nivelRegularidad(cv)]]
     });
@@ -305,8 +164,8 @@ function _crearTarjetaRemontadaTiempo(remontadaTiempo, titulo) {
         numero: `${sinMejora ? '' : '−'}${grande.valor}`,
         unidad: grande.unidad,
         descripcion: sinMejora
-            ? 'no logró recortar diferencia con el líder'
-            : 'recortados al líder desde su peor momento',
+            ? 'No logró recortar diferencia con el líder'
+            : 'Recortados al líder desde su peor momento',
         visual: _visualRecorte(porcentaje, `+${_fmtDif(peor)}`, actualTexto),
         datos: [['Peor momento', `+${_fmtDif(peor)}`], ['Actual', actualHTML], ['Recortó', `${porcentaje}%`]]
     });
@@ -326,14 +185,13 @@ function _crearTarjetaRemontadaPos(remontadaPos, titulo) {
         nombre: remontadaPos.nombre,
         numero: sinMejora ? '0' : `+${g}`,
         unidad: (sinMejora ? 0 : g) === 1 ? 'puesto' : 'puestos',
-        descripcion: sinMejora ? 'no mejoró respecto a su peor posición' : 'ganados desde su peor posición',
+        descripcion: sinMejora ? 'No mejoró respecto a su peor posición' : 'Ganados desde su peor posición',
         visual: sinMejora
             ? _visualPosiciones(remontadaPos.posFin, remontadaPos.posFin, gris, gris, gris)
             : _visualPosiciones(remontadaPos.posInicio, remontadaPos.posFin, rojo, verde, verde),
         datos: [
             ['Peor posición', `${remontadaPos.posInicio}° | PE ${remontadaPos.desdePE}`],
             ['Actual', `${remontadaPos.posFin}°`],
-            ['Ganó', sinMejora ? '0' : `+${g}`]
         ]
     });
 }
@@ -353,14 +211,13 @@ function _crearTarjetaPerdidas(posicionesPerdidas, titulo) {
         nombre: posicionesPerdidas.nombre,
         numero: sinPerdida ? '0' : `−${p}`,
         unidad: (sinPerdida ? 0 : p) === 1 ? 'puesto' : 'puestos',
-        descripcion: sinPerdida ? 'se mantuvo en su mejor posición' : 'caídos desde su mejor posición',
+        descripcion: sinPerdida ? 'Se mantuvo en su mejor posición' : 'Caídos desde su mejor posición',
         visual: sinPerdida
             ? _visualPosiciones(posicionesPerdidas.posFin, posicionesPerdidas.posFin, verde, verde, verde)
             : _visualPosiciones(posicionesPerdidas.posMejor, posicionesPerdidas.posFin, verde, rojo, rojo),
         datos: [
             ['Mejor posición', `${posicionesPerdidas.posMejor}° | PE ${posicionesPerdidas.desdePE}`],
             ['Actual', `${posicionesPerdidas.posFin}°`],
-            ['Perdió', sinPerdida ? '0' : p]
         ]
     });
 }
@@ -389,4 +246,132 @@ function _renderPosicionesPerdidas(posicionesPerdidas) {
 
 function _renderPosicionesPerdidasPiloto(posicionesPerdidas) {
     return _crearTarjetaPerdidas(posicionesPerdidas, 'Posiciones perdidas');
+}
+
+
+// Encabezado común: icono + título (+ insignia opcional)
+function _encabezadoDato(icono, titulo, insignia = '') {
+    return `
+            <div class="td-encabezado">
+                <span class="td-icono"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icono}</svg></span>
+                <span class="td-titulo">${titulo}</span>
+                ${insignia ? `<span class="td-insignia">${insignia}</span>` : ''}
+            </div>`;
+}
+
+// centrado: el número y su descripción quedan en el medio de la tarjeta, centrados
+function _tarjetaDato({ clase, color, icono, titulo, insignia, nombre, numero, unidad, descripcion, visual = '', datos = [], centrado = false }) {
+    const filaDatos = datos.length
+        ? `<div class="td-datos">${datos.map(([etiqueta, valor]) => `
+                <div><span>${etiqueta}</span><b>${valor}</b></div>`).join('')}
+           </div>`
+        : '';
+
+    const cuerpo = centrado
+        ? `<div class="td-medio">
+                <div class="td-numero">${numero}${unidad ? `<small>${unidad}</small>` : ''}</div>
+                <div class="td-descripcion">${descripcion}</div>
+            </div>`
+        : `<div class="td-numero">${numero}${unidad ? `<small>${unidad}</small>` : ''}</div>
+            <div class="td-descripcion">${descripcion}</div>
+            <div class="td-visual">${visual}</div>`;
+
+    return `
+        <div class="tarjeta-dato ${clase}" style="--td-color:${color}">
+            ${_encabezadoDato(icono, titulo, insignia)}
+            <div class="td-piloto">${_escaparTarjeta(nombre)}</div>
+            ${cuerpo}
+            ${filaDatos}
+        </div>`;
+}
+
+function _tarjetaDatoVacia(clase, titulo, mensaje = 'Sin información') {
+    return `
+        <div class="tarjeta-dato ${clase}">
+            <div class="td-encabezado"><span class="td-titulo">${titulo}</span></div>
+            <div class="no-data">${mensaje}</div>
+        </div>`;
+}
+
+function _renderVelocidad(velocidadMax) {
+    const clase = 'td-velocidad';
+    const titulo = 'Velocidad promedio más alta';
+    if (!velocidadMax) return _tarjetaDatoVacia(clase, titulo, 'Sin datos de distancia');
+
+    return _tarjetaDato({
+        clase, color: '#16a34a', icono: ICONOS_TARJETA.velocidad, titulo,
+        nombre: velocidadMax.piloto,
+        numero: velocidadMax.velocidad,
+        unidad: 'km/h',
+        descripcion: 'Velocidad media en su mejor tramo',
+        centrado: true,
+        datos: [
+            ['Tramo', velocidadMax.pe],
+            ['Distancia', velocidadMax.kms ? `${velocidadMax.kms} km` : '—'],
+            ['Tiempo', velocidadMax.tiempo]
+        ]
+    });
+}
+
+function _fmtDifDisputado(seg) {
+    const total = Math.abs(seg);
+    const m   = Math.floor(total / 60);
+    const s   = Math.floor(total % 60);
+    const dec = String(Math.round((total % 1) * 1000)).padStart(3, '0');
+    const sStr = `${s}.${dec}s`;
+    return m > 0 ? `${m}m ${sStr}` : sStr;
+}
+
+// Fila de la tarjeta de tramo disputado: posición, piloto y tiempo
+function _filaDisputado(posicion, nombre, tiempo, clasePosicion, propia = false) {
+    return `
+                <div class="td-fila${propia ? ' td-fila-propia' : ''}">
+                    <span class="td-pos ${clasePosicion}">${posicion}</span>
+                    <span class="td-fila-nombre">${_escaparTarjeta(nombre)}</span>
+                    <b>${tiempo}</b>
+                </div>`;
+}
+
+// delPiloto: en la vista de un piloto, la segunda fila es ese piloto con su posición real
+function _crearTarjetaDisputado(tramoDisputado, delPiloto) {
+    const clase = 'td-disputado';
+    const titulo = 'Tramo más disputado';
+    if (!tramoDisputado) return _tarjetaDatoVacia(clase, titulo);
+
+    const etiqueta = delPiloto
+        ? 'de diferencia con el ganador del tramo'
+        : 'de diferencia entre 1° y 2°';
+    const posicion2 = delPiloto ? tramoDisputado.posicionPropio : 2;
+
+    // La distancia sale de la lista de tramos (el cálculo general no la trae)
+    const tramo = datosTramos.find(t => String(t.PE) === String(tramoDisputado.pe));
+    const kms = tramoDisputado.kms || tramo?.KMS || null;
+
+    return `
+        <div class="tarjeta-dato ${clase}" style="--td-color:#0369a1">
+            ${_encabezadoDato(ICONOS_TARJETA.bandera, titulo)}
+            <div class="td-tramo">
+                <span class="td-pe">PE ${tramoDisputado.pe}</span>
+                <span class="td-tramo-sep"></span>
+                <span class="td-tramo-nombre">${_escaparTarjeta(tramoDisputado.nombre)}</span>
+            </div>
+            <div class="td-medio">
+                <div class="disputado-dif">${_fmtDifDisputado(tramoDisputado.difSegundos)}</div>
+                <div class="disputado-dif-label">${etiqueta}</div>
+            </div>
+            <div class="td-filas">${_filaDisputado(1, tramoDisputado.piloto1, tramoDisputado.tiempo1, 'td-pos-1')}${_filaDisputado(posicion2, tramoDisputado.piloto2, tramoDisputado.tiempo2, 'td-pos-2', delPiloto)}
+            </div>
+            <div class="td-datos">
+                <div><span>Tramo</span><b>PE ${tramoDisputado.pe}</b></div>
+                <div><span>Distancia</span><b>${kms ? `${kms} km` : '—'}</b></div>
+            </div>
+        </div>`;
+}
+
+function _renderTramoDisputado(tramoDisputado) {
+    return _crearTarjetaDisputado(tramoDisputado, false);
+}
+
+function _renderTramoDisputadoPiloto(tramoDisputado) {
+    return _crearTarjetaDisputado(tramoDisputado, true);
 }
