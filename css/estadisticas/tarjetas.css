@@ -340,9 +340,7 @@
 .td-fila-nombre {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.25;
 }
 
 .td-fila b {

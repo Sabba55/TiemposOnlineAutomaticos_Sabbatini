@@ -1,24 +1,21 @@
 // velocidad, consistente, remontadas, disputado, perdidas
 
 function _renderConsistenteGeneral(consistente) {
-    if (!consistente) {
-        return `
-            <div class="tarjeta-consistencia">
-                <div class="seccion-titulo">Piloto más consistente</div>
-                <div class="no-data">Sin información</div>
-            </div>`;
-    }
-    return `
-        <div class="tarjeta-consistencia">
-            <div class="seccion-titulo">Piloto más consistente</div>
-            <div class="consistencia-piloto">${consistente.nombre}</div>
-            <div style="text-align:center;font-size:13px;color:var(--color-texto-suave);margin-bottom:10px;">${consistente.categoria}</div>
-            <div class="consistencia-desvio">${consistente.desvio}%</div>
-            <div class="consistencia-desvio-label">variación promedio</div>
-            <div class="consistencia-explicacion">
-                Cuanto más bajo, más regular es el piloto.
-            </div>
-        </div>`;
+    const clase = 'td-consistente';
+    const titulo = 'Piloto más consistente';
+    if (!consistente) return _tarjetaDatoVacia(clase, titulo);
+
+    const cv = parseFloat(consistente.desvio);
+
+    return _tarjetaDato({
+        clase, color: '#7c3aed', icono: ICONOS_TARJETA.pulso, titulo,
+        insignia: _escaparTarjeta(consistente.categoria),
+        nombre: consistente.nombre,
+        numero: `${consistente.desvio}%`,
+        descripcion: 'variación promedio entre pasadas',
+        visual: _visualConsistencia(cv),
+        datos: [['Regularidad', _nivelRegularidad(cv)]]
+    });
 }
 
 function _fmtDif(seg) {
@@ -44,7 +41,8 @@ const ICONOS_TARJETA = {
     bajada:  '<path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/>',
     escudo:  '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
     velocidad: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M7 18h.01M17 18h.01"/>',
-    bandera: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'
+    bandera: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+    alerta: '<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/>'
 };
 
 function _escaparTarjeta(texto) {
@@ -374,4 +372,18 @@ function _renderTramoDisputado(tramoDisputado) {
 
 function _renderTramoDisputadoPiloto(tramoDisputado) {
     return _crearTarjetaDisputado(tramoDisputado, true);
+}
+
+function _renderMayorSancion(mayorSancion) {
+    if (!mayorSancion) return '';
+
+    return _tarjetaDato({
+        clase: 'td-sancion', color: '#dc2626', icono: ICONOS_TARJETA.alerta,
+        titulo: 'Piloto más sancionado',
+        insignia: _escaparTarjeta(mayorSancion.categoria),
+        nombre: mayorSancion.nombre,
+        numero: mayorSancion.penDisplay,
+        descripcion: 'total de penalizaciones acumuladas',
+        centrado: true
+    });
 }

@@ -154,19 +154,7 @@ function renderizarEstadisticasGenerales() {
                <div class="no-data">Sin información</div>
            </div>`;
 
-    const htmlMayorSancion = mayorSancion
-        ? `<div class="tarjeta-velocidad" style="--accent:#dc2626;">
-               <div class="seccion-titulo">Piloto mas sancionado</div>
-               <div class="velocidad-piloto">${mayorSancion.nombre}</div>
-               <div style="text-align:center;font-size:13px;color:var(--color-texto-suave);margin-bottom:10px;">${mayorSancion.categoria}</div>
-               <div class="velocidad-numero-row">
-                   <span class="velocidad-numero" style="color:#dc2626;font-size:32px;">${mayorSancion.penDisplay}</span>
-               </div>
-               <div class="velocidad-detalle">
-                   <span>Total de penalizaciones acumuladas</span>
-               </div>
-           </div>`
-        : '';
+    const htmlMayorSancion = _renderMayorSancion(mayorSancion);
 
     const colsFila = mayorSancion ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)';
 
