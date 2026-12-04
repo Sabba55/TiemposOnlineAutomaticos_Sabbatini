@@ -313,6 +313,82 @@ function _renderAtaqueTelemetria(ataque) {
     return `${titulo}<div class="comp-tarjeta tel-ataque">${items}</div>`;
 }
 
+const ICONO_MEJOR_TRAMO = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>';
+const ICONO_PEOR_TRAMO = '<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18h.01"/>';
+
+function _renderMejorPeorTramo(datos, nombrePiloto) {
+    const titulo = `<div class="seccion-titulo">Mejor y peor tramo de ${_escaparTarjeta(nombrePiloto)}</div>`;
+    if (!datos) return '';
+
+    const { detalle, mejor, peor } = datos;
+    const mayorPct = Math.max(...detalle.map(d => d.difPct));
+    const fmtDif = seg => `+${_fmtValorGrafico(seg)}`;
+    const fmtPct = pct => `+${pct.toFixed(1)}%`;
+    const fmtKms = kms => (kms ? `${_kmsTabla(kms)} km` : '—');
+
+    const tarjeta = (clase, icono, etiqueta, t, descripcion) => `
+        <div class="mp-tarjeta ${clase}">
+            <div class="mp-cabecera">
+                <span class="mp-icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icono}</svg></span>
+                <span class="mp-etiqueta-tarjeta">${etiqueta}</span>
+                <span class="mp-insignia">${t.posicion}° de ${t.totalPilotos}</span>
+            </div>
+            <div class="mp-tramo">
+                <span class="mp-pe">PE ${t.pe}</span>
+                <span class="mp-tramo-nombre">${_escaparTarjeta(t.nombre)}</span>
+            </div>
+            <div class="mp-numero">${fmtDif(t.difSegundos)}</div>
+            <div class="mp-descripcion">${descripcion}</div>
+            <div class="mp-datos">
+                <div><span>Su tiempo</span><b>${_tiempoTabla(t.segPropio)}</b></div>
+                <div><span>Más rápido</span><b>${_tiempoTabla(t.segMejor)}</b></div>
+                <div><span>Distancia</span><b>${fmtKms(t.kms)}</b></div>
+            </div>
+        </div>`;
+
+    const descMejor = mejor.difSegundos === 0
+        ? 'Fue el más rápido de la categoría'
+        : `Se acercó al más rápido (${fmtPct(mejor.difPct)})`;
+    const descPeor = `Más lento que el más rápido (${fmtPct(peor.difPct)})`;
+
+    const filas = detalle.map(d => {
+        const esMejor = d === mejor;
+        const esPeor = d === peor;
+        const color = esMejor ? '#16a34a' : esPeor ? '#dc2626' : '#94a3b8';
+        const ancho = Math.max(2, (d.difPct / mayorPct) * 100);
+        const textoDif = d.difSegundos === 0 ? 'Más rápido del tramo' : fmtDif(d.difSegundos);
+
+        return `
+            <div class="mp-fila${esMejor ? ' mp-fila-mejor' : ''}${esPeor ? ' mp-fila-peor' : ''}">
+                <div class="mp-fila-pe"><b>PE ${d.pe}</b><span>${fmtKms(d.kms)}</span></div>
+                <div class="mp-fila-nombre">${_escaparTarjeta(d.nombre)}</div>
+                <div class="mp-barra"><i style="width:${ancho}%;background:${color}"></i></div>
+                <div class="mp-dif">
+                    <b style="color:${esMejor || esPeor ? color : 'inherit'}">${textoDif}</b>
+                    ${d.difSegundos === 0 ? '' : `<small>${fmtPct(d.difPct)}</small>`}
+                </div>
+                <div class="mp-pos"><i class="${d.posicion === 1 ? 'mp-pos-1' : ''}">${d.posicion}°</i></div>
+                <div class="mp-marca">${esMejor ? '<span class="mp-tag mp-tag-mejor">MEJOR</span>' : esPeor ? '<span class="mp-tag mp-tag-peor">PEOR</span>' : ''}</div>
+            </div>`;
+    }).join('');
+
+    return `
+        <div class="mp-seccion">
+            ${titulo}
+            <div class="comp-tarjeta mp-panel">
+                <div class="mp-tarjetas">
+                    ${tarjeta('mp-mejor', ICONO_MEJOR_TRAMO, 'Mejor tramo', mejor, descMejor)}
+                    ${tarjeta('mp-peor', ICONO_PEOR_TRAMO, 'Peor tramo', peor, descPeor)}
+                </div>
+                <div class="mp-subtitulo">
+                    <span>Diferencia con el más rápido de la categoría, por tramo</span>
+                    <i>La barra muestra el % más lento que el mejor del tramo</i>
+                </div>
+                <div class="mp-filas">${filas}</div>
+            </div>
+        </div>`;
+}
+
 function renderizarTelemetriaPiloto(categoria, nombrePiloto) {
     if (!nombrePiloto) return '';
 
@@ -321,6 +397,7 @@ function renderizarTelemetriaPiloto(categoria, nombrePiloto) {
 
     const ritmo  = calcularRitmoRelativoPiloto(nombrePiloto, categoria, datosPilotos, datosTramos);
     const ataque = calcularAtaquePiloto(nombrePiloto, categoria, datosPilotos, datosTramos);
+    const mejorPeor = calcularMejorPeorTramoPiloto(nombrePiloto, categoria, datosPilotos, datosTramos);
     const puntajes = _puntajesTelemetria(telemetria, nombrePiloto, categoria, ritmo, ataque);
 
     return `
@@ -340,5 +417,6 @@ function renderizarTelemetriaPiloto(categoria, nombrePiloto) {
                 <div class="tel-columna">${_renderRitmoTelemetria(ritmo)}</div>
                 <div class="tel-columna">${_renderAtaqueTelemetria(ataque)}</div>
             </div>
+            ${_renderMejorPeorTramo(mejorPeor, nombrePiloto)}
         </div>`;
 }

@@ -250,10 +250,66 @@ window.CalculosTelemetria = (function () {
         };
     }
 
+    // ── Mejor y peor tramo del piloto ─────────────────────────────────────────
+    // Compara su tiempo en cada tramo con el más rápido de la categoría en ese mismo tramo.
+    // Mejor y peor se eligen por porcentaje, así tramos cortos y largos se comparan parejo.
+    function calcularMejorPeorTramoPiloto(nombrePiloto, categoria, pilotos, tramos) {
+        const poolCat = pilotosDeCat(categoria, pilotos, tramos);
+        const piloto = poolCat.find(p => (p.Nombre || p.NOMBRE) === nombrePiloto);
+        if (!piloto) return null;
+
+        const detalle = [];
+
+        tramos.forEach(t => {
+            const col = `SS${t.PE}`;
+            const tiempo = piloto[col];
+            if (!tiempo || tiempo.trim() === '' || esDNF(tiempo)) return;
+
+            const segPropio = tiempoASegundos(tiempo);
+            if (segPropio >= 999999) return;
+
+            const tiemposTramo = poolCat
+                .map(p => p[col])
+                .filter(x => x && x.trim() !== '' && !esDNF(x))
+                .map(x => tiempoASegundos(x))
+                .filter(s => s < 999999)
+                .sort((a, b) => a - b);
+
+            if (tiemposTramo.length === 0) return;
+
+            const segMejor = tiemposTramo[0];
+            const difSegundos = segPropio - segMejor;
+
+            detalle.push({
+                pe: t.PE,
+                nombre: t.Desde && t.Hasta ? `${t.Desde} - ${t.Hasta}` : `PE ${t.PE}`,
+                kms: t.KMS ? parseFloat(t.KMS) : null,
+                segPropio,
+                segMejor,
+                difSegundos,
+                difPct: segMejor > 0 ? (difSegundos / segMejor) * 100 : 0,
+                posicion: tiemposTramo.filter(s => s < segPropio).length + 1,
+                totalPilotos: tiemposTramo.length
+            });
+        });
+
+        // Con menos de 2 tramos no hay mejor ni peor para comparar
+        if (detalle.length < 2) return null;
+
+        const mejor = detalle.reduce((a, b) => (b.difPct < a.difPct ? b : a));
+        const peor  = detalle.reduce((a, b) => (b.difPct > a.difPct ? b : a));
+
+        // Si fue igual de rápido en todos, no hay un peor tramo que mostrar
+        if (mejor.difPct === peor.difPct) return null;
+
+        return { detalle, mejor, peor };
+    }
+
     return {
         calcularTelemetriaPiloto,
         calcularAtaquePiloto,
         calcularRitmoRelativoPiloto,
+        calcularMejorPeorTramoPiloto,
     };
 
 })();

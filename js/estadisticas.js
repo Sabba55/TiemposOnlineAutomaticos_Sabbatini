@@ -40,6 +40,7 @@ const {
     calcularTelemetriaPiloto,
     calcularAtaquePiloto,
     calcularRitmoRelativoPiloto,
+    calcularMejorPeorTramoPiloto,
     calcularCaraACara,
 } = window.UtilidadesCalculos;
 

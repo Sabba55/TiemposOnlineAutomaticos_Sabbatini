@@ -21,11 +21,7 @@ window.CalculosBase = (function () {
     }
 
     function pilotosParaSelector(categoria, pilotos, tramos) {
-        const ultimoPE = ultimoPEConDatos(categoria, pilotos, tramos);
-        const disputados = tramos.filter(t => Number(t.PE) <= ultimoPE);
-
-        return pilotosDeCat(categoria, pilotos, tramos)
-            .filter(p => !disputados.every(t => esDNF(p[`SS${t.PE}`])));
+        return pilotosDeCat(categoria, pilotos, tramos);
     }
 
     function ultimoPEConDatos(categoria, pilotos, tramos) {
