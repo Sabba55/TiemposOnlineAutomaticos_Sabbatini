@@ -268,6 +268,14 @@ function encontrarProximasLargadas() {
     return candidatos;
 }
 
+function formatearCronometro(segundosTotales) {
+    const seg = Math.max(0, segundosTotales);
+    const dos = n => String(n).padStart(2, '0');
+    const horas = Math.floor(seg / 3600);
+    const minutos = Math.floor((seg % 3600) / 60);
+    return { horas: dos(horas), minutos: dos(minutos), segundos: dos(seg % 60) };
+}
+
 function actualizarContadorProximaLargada() {
     const proximasLargadas = encontrarProximasLargadas();
     const containerContador = document.getElementById('proximaLargadaContainer');
@@ -280,53 +288,41 @@ function actualizarContadorProximaLargada() {
     }
 
     const minutosRestantes = proximasLargadas[0].minutosRestantes;
-    const segundosRestantes = 60 - new Date().getSeconds();
-    let estadoTexto = '';
+    const segundosRestantes = minutosRestantes * 60 - new Date().getSeconds();
+    const crono = formatearCronometro(minutosRestantes === 0 ? 0 : segundosRestantes);
+    let etiqueta = 'Próxima largada';
     let estadoClass = '';
 
     if (minutosRestantes === 0) {
-        estadoTexto = '¡Largando ahora!';
+        etiqueta = 'Largando ahora';
         estadoClass = 'largando-ahora';
     } else if (minutosRestantes <= 5) {
-        estadoTexto = `Próxima largada en ${minutosRestantes} min ${segundosRestantes}s`;
         estadoClass = 'urgente';
     } else if (minutosRestantes <= 15) {
-        estadoTexto = `Próxima largada en ${formatearTiempoRestante(minutosRestantes)}`;
         estadoClass = 'cercana';
     } else {
-        estadoTexto = `Próxima largada en ${formatearTiempoRestante(minutosRestantes)}`;
         estadoClass = 'normal';
     }
 
-    const pilotosHTML = proximasLargadas.map((piloto, indice) => `
-        <div class="info-piloto">
-            <div class="info-item">
-                <span class="label">Piloto:</span>
-                <span class="valor nombre">${piloto.nombre}</span>
-            </div>
-            <div class="info-item">
-                <span class="label">Categoría:</span>
-                <span class="valor">${piloto.categoria}</span>
-            </div>
-            <div class="info-item">
-                <span class="label">PE:</span>
-                <span class="valor">${piloto.pe}</span>
-            </div>
-            <div class="info-item">
-                <span class="label">Horario:</span>
-                <span class="valor horario">${piloto.horario}</span>
-            </div>
+    const filasHTML = proximasLargadas.map(piloto => `
+        <div class="largada-fila">
+            <span class="largada-cat">${piloto.categoria}</span>
+            <span class="largada-nombre">${piloto.nombre}</span>
+            <span class="largada-pe">PE ${piloto.pe}</span>
+            <span class="largada-horario">${piloto.horario}</span>
         </div>
-        ${indice < proximasLargadas.length - 1 ? '<hr class="separador-piloto">' : ''}
     `).join('');
 
     containerContador.innerHTML = `
         <div class="contador-card ${estadoClass}">
-            <div class="contador-header">
-                <h2 class="contador-titulo">${estadoTexto}</h2>
+            <div class="contador-izq">
+                <div class="contador-etiqueta"><i class="contador-punto"></i>${etiqueta}</div>
+                <div class="contador-crono">${crono.horas}<b>:</b>${crono.minutos}<b>:</b>${crono.segundos}</div>
+                <div class="contador-unidades"><span>horas</span><span>min</span><span>seg</span></div>
+                <div class="contador-hora">Largada a las <b>${proximasLargadas[0].horario}</b></div>
             </div>
-            <div class="contador-body">
-                ${pilotosHTML}
+            <div class="contador-der">
+                ${filasHTML}
             </div>
         </div>
     `;
