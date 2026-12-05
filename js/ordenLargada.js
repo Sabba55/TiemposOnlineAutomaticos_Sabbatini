@@ -1,7 +1,7 @@
 const ORDENLARGADA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vToRsF3zwvqzcMttSdROC5E4tyHqpQsHaGpxJyRPzf4Aunc5-uX3IddO1vXmn64mt5Uur46HkLekr-d/pub?gid=2144629647&single=true&output=csv';
 const { analizarCSV } = window.UtilidadesCSV;
 const { obtenerClavesTiempo, obtenerTiempoEtapa } = window.UtilidadesTiempo;
-const { ordenarCategorias } = window.UtilidadesCategorias;
+const { ordenarCategorias, obtenerColorCategoria } = window.UtilidadesCategorias;
 
 let ordenLargadaData = [];
 let intervaloContador = null;
@@ -353,8 +353,8 @@ function construirFilaPiloto(piloto, index, columnasTiempo, tiempoActualEnMinuto
         return tiempoLargada !== Infinity && tiempoLargada === tiempoActualEnMinutos;
     });
 
-    const claseLargando = estaLargando ? 'celda-largando' : '';
     const claseFijada = estaFijado && !esSeccionFijados ? 'fila-fijada' : '';
+    const claseFilaLargando = estaLargando ? 'fila-largando' : '';
 
     // Estado del botón pin
     let clasePin = '';
@@ -367,8 +367,8 @@ function construirFilaPiloto(piloto, index, columnasTiempo, tiempoActualEnMinuto
     const nombreEscapado = nombre.replace(/'/g, "\\'");
 
     let html = `
-        <tr class="${claseFijada}" data-piloto="${nombre}">
-            <td class="col-pin ${claseLargando}">
+        <tr class="${claseFijada} ${claseFilaLargando}" data-piloto="${nombre}">
+            <td class="col-pin">
                 <button
                     class="btn-pin ${clasePin}"
                     onclick="toggleFijarPiloto('${nombreEscapado}')"
@@ -377,9 +377,9 @@ function construirFilaPiloto(piloto, index, columnasTiempo, tiempoActualEnMinuto
                     ${iconoPin()}
                 </button>
             </td>
-            <td class="${claseLargando}"><span class="numero-badge">${index + 1}</span></td>
-            <td class="${claseLargando}"><strong>${nombre}</strong></td>
-            <td class="${claseLargando}"><strong>${categoria}</strong></td>
+            <td><span class="numero-badge">${index + 1}</span></td>
+            <td><strong>${nombre}</strong></td>
+            <td><span class="categoria-etiqueta" style="background:${obtenerColorCategoria(categoria)}">${categoria}</span></td>
     `;
 
     columnasTiempo.forEach(columna => {
@@ -387,7 +387,9 @@ function construirFilaPiloto(piloto, index, columnasTiempo, tiempoActualEnMinuto
         const horario = obtenerTiempoEtapa(piloto, numero) || '-';
         const tiempoLargada = convertirHorarioAMinutos(horario);
         const estaLargandoEste = tiempoLargada !== Infinity && tiempoLargada === tiempoActualEnMinutos;
-        html += `<td class="pe-horario-cell${estaLargandoEste ? ' celda-largando' : ''}">${horario}</td>`;
+        const yaPaso = tiempoLargada !== Infinity && tiempoLargada < tiempoActualEnMinutos;
+        const clasesHorario = `pe-horario-cell${estaLargandoEste ? ' celda-largando' : ''}${yaPaso ? ' pe-horario-pasada' : ''}`;
+        html += `<td class="${clasesHorario}">${horario}</td>`;
     });
 
     html += '</tr>';

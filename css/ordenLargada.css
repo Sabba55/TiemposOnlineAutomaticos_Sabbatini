@@ -432,17 +432,6 @@ tr:hover .pe-horario-largando {
     color: white !important;
 }
 
-td.celda-largando {
-    background: #4f9e6a !important;
-    color: white !important;
-    font-weight: 700 !important;
-}
-
-tr:hover td.celda-largando {
-    background: #4f9e6a !important;
-    color: white !important;
-}
-
 .error {
     background: linear-gradient(135deg, var(--color-error) 0%, #c62828 100%);
     color: white;
@@ -567,7 +556,44 @@ tbody tr.fila-fijada:hover td {
     background-color: #87baf89d !important;
 }
 
-tbody tr.fila-fijada td.celda-largando {
-    background: #4f9e6a !important;
-    color: white !important;
+/* ── Largadas que ya pasaron ────────────────────────────────────── */
+.pe-horario-pasada {
+    color: #a3adba;
+    font-weight: 600;
+    text-decoration: line-through;
+}
+
+tr:hover .pe-horario-pasada {
+    color: #8b97a6 !important;
+}
+
+/* ── Fila que está largando ahora ───────────────────────────────── */
+tbody tr.fila-largando td {
+    background-color: #d9f5e3 !important;
+}
+
+tbody tr.fila-largando:hover td {
+    background-color: #bfebd0 !important;
+}
+
+tbody tr.fila-largando td.celda-largando {
+    background-color: #3f9a62 !important;
+    color: #ffffff !important;
+    font-weight: 900;
+}
+
+tbody tr.fila-largando:hover td.celda-largando {
+    background-color: #368a56 !important;
+    color: #ffffff !important;
+}
+
+/* ── Etiqueta de categoría ──────────────────────────────────────── */
+.categoria-etiqueta {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-family: 'Orbitron', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-azul-principal);
 }
