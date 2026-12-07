@@ -317,9 +317,10 @@ function renderizarMenu() {
         let ganadorHTML = '-';
         if (ganador) {
             ganadorHTML = `
-                <div style="font-weight: 600; color: ${esPS ? '#4c1d95' : '#0f172a'}; margin-bottom: 4px;">${ganador.nombre}</div>
-                <div style="font-size: 12px; font-weight: 700; color: #404955;">
-                    ${ganador.clase} | ${ganador.tiempo}
+                <div class="ganador-tabla-nombre" style="color: ${esPS ? '#4c1d95' : '#0f172a'};">${ganador.nombre}</div>
+                <div class="ganador-tabla-datos">
+                    <span class="ganador-tabla-cat" style="background:${obtenerColorCategoria(ganador.clase)}">${ganador.clase}</span>
+                    <span class="ganador-tabla-tiempo">${ganador.tiempo}</span>
                 </div>
             `;
         }

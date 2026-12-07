@@ -51,6 +51,12 @@ body {
     display: flex;
     width: 45%;
     gap: 1rem;
+    justify-content: center;
+}
+
+/* ESTO ES PARA EL ANCHO DE LA TABLA */
+#content {
+    width: 95%;
 }
 
 .header-banner {
@@ -271,9 +277,9 @@ tbody tr:hover {
     background: linear-gradient(135deg, var(--color-azul-principal) 0%, var(--color-grafito-800) 100%);
     color: var(--color-texto-claro);
     border: none;
-    padding: 15px 20px;
+    padding: 22px 20px;
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: 12px;
     font-size: 13px;
     font-weight: 600;
     text-transform: uppercase;
@@ -281,8 +287,19 @@ tbody tr:hover {
     transition: all 0.3s ease;
     box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
     width: 100%;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    white-space: nowrap;
     font-family: 'Orbitron', serif;
+}
+
+.btn-icono {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    color: #8fb4ea;
 }
 
 .btn-clases-header:hover {
@@ -328,6 +345,35 @@ tbody tr:hover {
 .ganador-cell {
     font-weight: 600;
     color: var(--color-ganador);
+}
+
+.ganador-tabla-nombre {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+
+.ganador-tabla-datos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.ganador-tabla-cat {
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-family: 'Orbitron', serif;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--color-azul-principal);
+}
+
+.ganador-tabla-tiempo {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f4b8f;
 }
 
 .fila-clasificacion-final {
