@@ -616,4 +616,19 @@ function actualizarUltimaActualizacion() {
 }
 
 cargarDatos();
+
+(function controlarEncabezadoCompacto() {
+    const encabezado = document.querySelector('.header-banner');
+    if (!encabezado) return;
+
+    window.addEventListener('scroll', () => {
+        const posicion = window.scrollY;
+        if (posicion > 80) {
+            encabezado.classList.add('compacto');
+        } else if (posicion < 20) {
+            encabezado.classList.remove('compacto');
+        }
+    }, { passive: true });
+})();
+
 setInterval(cargarDatos, 30000);

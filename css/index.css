@@ -62,7 +62,8 @@ body {
 .header-banner {
     background:
         linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 29, 33, 0.98) 100%);
-    padding: 20px;
+    padding: 24px 20px;
+    transition: padding 0.25s ease;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     position: sticky;
@@ -135,18 +136,75 @@ body {
     color: var(--color-texto-claro);
     font-size: 30px;
     font-weight: 800;
-    letter-spacing: 1.4px;
+    letter-spacing: 2px;
     text-transform: uppercase;
     margin: 0;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    transition: font-size 0.25s ease, letter-spacing 0.25s ease;
 }
 
 .header-subtitle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    max-height: 24px;
+    margin-top: 7px;
+    overflow: hidden;
     color: #aab4c4;
-    font-size: 14px;
-    font-weight: 500;
-    margin-top: 6px;
-    letter-spacing: 0.4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: max-height 0.25s ease, margin-top 0.25s ease, opacity 0.2s ease;
+}
+
+.header-subtitle::before,
+.header-subtitle::after {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: rgba(170, 180, 196, 0.5);
+}
+
+/* Línea de 3 colores abajo del encabezado (las rayas del logo) */
+.header-banner::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #2f6fd6 0 33.3%, #e53935 33.3% 66.6%, #f7d117 66.6%);
+}
+
+/* Versión compacta: se activa al bajar con el scroll */
+.header-banner.compacto {
+    padding: 14px 24px;
+}
+
+.header-banner.compacto .header-title {
+    font-size: 22px;
+    letter-spacing: 1.6px;
+}
+
+.header-banner.compacto .header-subtitle {
+    max-height: 0;
+    margin-top: 0;
+    opacity: 0;
+}
+
+.header-banner.compacto .logo-container {
+    height: 40px;
+}
+
+.header-banner.compacto .logo-rally {
+    height: 44px;
+}
+
+.logo-container,
+.logo-rally {
+    transition: height 0.25s ease;
 }
 
 .anuncio {
