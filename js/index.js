@@ -562,7 +562,7 @@ function renderizarGanadoresFinales() {
             html += `
                 <div class="ganador-card" style="--cat-color:${obtenerColorCategoria(categoria)}">
                     <div class="ganador-categoria">${categoria}</div>
-                    <div class="ganador-nombre">${ganador.nombre}</div>
+                    <div class="ganador-nombre" title="${ganador.nombre}">${ganador.nombre}</div>
                     <div class="ganador-vehiculo">
                         ${marcaNombre && rutaLogo
                             ? `<img src="${rutaLogo}" alt="${marcaNombre}"
@@ -570,13 +570,15 @@ function renderizarGanadoresFinales() {
                             : ''}
                         <span>${marcaNombre}</span>
                     </div>
-                    <div class="ganador-tiempo-total">
-                        <span class="tiempo-label">Tiempo Total</span>
-                        <span class="tiempo-valor">${ganador.tiempoFormateado}</span>
-                    </div>
-                    <div class="ganador-posicion${esPrimero ? ' ganador-posicion-oro' : ''}">
-                        <span class="tiempo-label">Posición General</span>
-                        <span class="tiempo-valor">P${ganador.posicionGeneral}</span>
+                    <div class="ganador-resultado">
+                        <div class="ganador-tiempo-total">
+                            <span class="tiempo-label">Tiempo Total</span>
+                            <span class="tiempo-valor">${ganador.tiempoFormateado}</span>
+                        </div>
+                        <div class="ganador-posicion${esPrimero ? ' ganador-posicion-oro' : ''}">
+                            <span class="tiempo-label">Pos. General</span>
+                            <span class="tiempo-valor">P${ganador.posicionGeneral}</span>
+                        </div>
                     </div>
                 </div>
             `;
