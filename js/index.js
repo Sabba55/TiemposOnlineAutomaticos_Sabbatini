@@ -6,7 +6,7 @@ const HORARIOS_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vToRsF3zwv
 const { analizarCSV, esValorSi, fusionarPilotosConInscriptos, normalizarFechasComparacion } = window.UtilidadesCSV;
 const { esDNF, tiempoASegundos, segundosATiempo: formatearSegundos, obtenerTiempoEtapa, obtenerClavesTiempo } = window.UtilidadesTiempo;
 const { obtenerPeorTiempo, calcularTiempoDNF } = window.UtilidadesDNF;
-const { ordenarCategorias } = window.UtilidadesCategorias;
+const { ordenarCategorias, obtenerColorCategoria } = window.UtilidadesCategorias;
 
 let tramosData = [];
 let pilotosData = [];
@@ -557,28 +557,26 @@ function renderizarGanadoresFinales() {
         if (ganador) {
             const rutaLogo = obtenerRutaLogoMarca(ganador.vehiculo);
             const marcaNombre = ganador.vehiculo || '';
+            const esPrimero = String(ganador.posicionGeneral) === '1';
 
             html += `
-                <div class="ganador-card">
+                <div class="ganador-card" style="--cat-color:${obtenerColorCategoria(categoria)}">
                     <div class="ganador-categoria">${categoria}</div>
                     <div class="ganador-nombre">${ganador.nombre}</div>
-                    ${marcaNombre ? `
                     <div class="ganador-vehiculo">
-                        ${rutaLogo
+                        ${marcaNombre && rutaLogo
                             ? `<img src="${rutaLogo}" alt="${marcaNombre}"
                                 onerror="this.onerror=null; this.style.display='none'">`
                             : ''}
                         <span>${marcaNombre}</span>
-                    </div>` : ''}
-                    <div class="ganador-stats">
-                        <div class="ganador-tiempo-total">
-                            <span class="tiempo-label">Tiempo Total</span>
-                            <span class="tiempo-valor">${ganador.tiempoFormateado}</span>
-                        </div>
-                        <div class="ganador-posicion">
-                            <span class="tiempo-label">Pos. General</span>
-                            <span class="tiempo-valor">P${ganador.posicionGeneral}</span>
-                        </div>
+                    </div>
+                    <div class="ganador-tiempo-total">
+                        <span class="tiempo-label">Tiempo Total</span>
+                        <span class="tiempo-valor">${ganador.tiempoFormateado}</span>
+                    </div>
+                    <div class="ganador-posicion${esPrimero ? ' ganador-posicion-oro' : ''}">
+                        <span class="tiempo-label">Posición General</span>
+                        <span class="tiempo-valor">P${ganador.posicionGeneral}</span>
                     </div>
                 </div>
             `;
